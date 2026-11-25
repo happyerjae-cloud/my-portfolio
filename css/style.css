@@ -14,7 +14,7 @@
   --line:#e6dccb;
 
   --f-body:'Escoredream',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --f-title:'Cormorant Garamond','Escoredream',-apple-system,'Apple SD Gothic Neo',sans-serif;
+  --f-title:'Cormorant Garamond','Escor edream',-apple-system,'Apple SD Gothic Neo',sans-serif;
 
   /* 간격 10px 단위 · 모서리 8px(4px 단위) */
   --sp1:10px; --sp2:20px; --sp3:30px; --sp4:40px; --sp6:60px; --sp8:80px; --sp10:100px;
@@ -91,7 +91,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pin{position:relative;padding:var(--sp10) 0}
 .pin-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--sp4)}
 .pin-aside{align-self:start}
-.pin-title{font-family:var(--f-title);font-weight:600;--title-sm:40px;font-size:var(--title-sm);line-height:1.1;letter-spacing:0;transform-origin:left top;white-space:nowrap}
+.pin-title{font-family:var(--f-title);font-weight:600;--title-sm:48px;font-size:var(--title-sm);line-height:1.1;letter-spacing:0;transform-origin:left top;white-space:nowrap}
 .pin-spacer{display:none}
 .motion .pin{padding-top:var(--pin-top)}
 .motion .pin-aside{position:sticky;top:var(--pin-top)}

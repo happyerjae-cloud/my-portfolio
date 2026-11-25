@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>글쓰기 — 정재은 Portfolio</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="정재은의 기록 — 작업하면서 배운 것과 생각">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./css/projects.css">
+<link rel="stylesheet" href="./css/note.css">
+<link rel="stylesheet" href="./css/write.css">
+</head>
+<body>
+
+
+<header class="site-header">
+  <div class="shell">
+    <h1 class="logo"><a href="./index.html">jeongJAEeun</a></h1>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<nav class="menu" id="menu" aria-label="주 메뉴">
+  <div class="menu-top">
+    <div class="shell">
+      <a href="./index.html" class="logo">jeongJAEeun</a>
+      <button class="menu-close" type="button" aria-label="메뉴 닫기"><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="shell">
+    <ul>
+      <li><a href="./index.html#about">Who am I <small>소개</small></a></li>
+      <li><a href="./index.html#works">Works <small>작업물</small></a></li>
+      <li><a href="./index.html#notes">Notes <small>기록</small></a></li>
+      <li><a href="./index.html#contact">Contact <small>문의</small></a></li>
+    </ul>
+  </div>
+  <div class="menu-foot"><div class="shell">raspberry8437@gmail.com</div></div>
+</nav>
+
+<main>
+  <div class="write">
+    <div class="shell">
+      <p class="write-status" id="boot">불러오는 중입니다.</p>
+
+      <!-- 로그인 -->
+      <form class="login" id="login" hidden>
+        <h2>관리자 로그인</h2>
+        <label for="l-email">이메일</label>
+        <input id="l-email" type="email" required autocomplete="username">
+        <label for="l-pw">비밀번호</label>
+        <input id="l-pw" type="password" required autocomplete="current-password">
+        <p class="msg" id="login-msg" aria-live="polite"></p>
+        <button type="submit" class="btn">로그인</button>
+      </form>
+
+      <!-- 글 관리 목록 -->
+      <section id="manage" hidden>
+        <div class="bar">
+          <h2>글 관리</h2>
+          <div class="bar-actions">
+            <button type="button" class="btn-sub" id="logout">로그아웃</button>
+            <button type="button" class="btn" id="new">새 글 쓰기</button>
+          </div>
+        </div>
+        <p class="msg" id="manage-msg" aria-live="polite"></p>
+        <ul class="rows" id="rows"></ul>
+      </section>
+
+      <!-- 편집 -->
+      <form id="editor" hidden novalidate>
+        <div class="bar">
+          <h2 id="editor-title">새 글</h2>
+          <div class="bar-actions"><button type="button" class="btn-sub" id="cancel">목록으로</button></div>
+        </div>
+
+        <label for="w-title">제목</label>
+        <input id="w-title" type="text">
+        <div class="cols">
+          <div><label for="w-cat">분류</label><input id="w-cat" type="text" list="cats" autocomplete="off"><datalist id="cats"></datalist></div>
+          <div><label for="w-date">날짜</label><input id="w-date" type="date"></div>
+        </div>
+        <label for="w-excerpt">요약 (목록에 보이는 한 줄)</label>
+        <input id="w-excerpt" type="text">
+
+        <p class="label" id="body-label">본문</p>
+        <div class="compose">
+          <div class="toolbar" role="toolbar" aria-label="본문 서식">
+            <button type="button" data-block="p">본문</button>
+            <button type="button" data-block="h3">소제목</button>
+            <button type="button" data-block="blockquote">인용</button>
+            <button type="button" data-cmd="bold"><b>굵게</b></button>
+            <button type="button" id="photo">사진 추가</button>
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+            <div class="img-tools" id="img-tools" hidden>
+              <label for="img-size">사진 크기 <output id="img-size-out">100%</output></label>
+              <input type="range" id="img-size" min="20" max="100" step="5">
+              <button type="button" data-size="35">작게</button>
+              <button type="button" data-size="60">중간</button>
+              <button type="button" data-size="100">크게</button>
+              <button type="button" id="img-remove">사진 삭제</button>
+            </div>
+          </div>
+          <div class="note-body is-rich area" id="area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label"></div>
+        </div>
+        <p class="hint">사진은 커서가 있는 문단 아래에 들어갑니다. 끌어다 놓거나 붙여넣어도 됩니다. 사진을 누르면 크기를 바꾸거나 삭제할 수 있습니다.</p>
+
+        <div class="foot">
+          <label class="check"><input type="checkbox" id="w-public"> 공개하기 (체크하지 않으면 임시저장)</label>
+          <p class="msg" id="editor-msg" aria-live="polite"></p>
+          <button type="submit" class="btn" id="save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./js/supabase.js"></script>
+<script src="./js/rich.js"></script>
+<script src="./js/write.js"></script>
+
+</body>
+</html>

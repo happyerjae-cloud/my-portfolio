@@ -1,0 +1,42 @@
+/* 노트 목록 (notes.html) · 상세 (note.html) — 색상·글꼴·헤더·메뉴·푸터·버튼은 projects.css를 함께 사용 */
+.note-detail{padding:calc(var(--header) + var(--sp8)) 0 var(--sp10)}
+.note-detail .shell{max-width:800px}
+.note-status{padding:var(--sp8) 0;text-align:center;color:var(--ink-soft)}
+.note-head{padding-bottom:var(--sp4);border-bottom:1px solid var(--ink)}
+.note-info{display:flex;align-items:center;gap:var(--sp2);font-size:14px;font-weight:500;color:var(--ink-soft)}
+.note-cat{font-size:12px;padding:4px 12px;border-radius:999px;background:var(--oat);color:var(--ink)}
+.note-head h2{margin-top:var(--sp2);font-size:clamp(24px,4vw,40px);font-weight:500;line-height:1.4}
+.note-excerpt{margin-top:var(--sp2);font-size:15px;color:var(--ink-soft)}
+.note-body{padding:var(--sp6) 0;font-size:16px;line-height:1.9;white-space:pre-wrap;border-bottom:1px solid var(--line)}
+.note-body.is-empty{color:var(--ink-soft);text-align:center}
+.note-back{margin-top:var(--sp6);text-align:center}
+/* 편집기로 쓴 본문 */
+.note-body.is-rich{white-space:normal}
+.note-body.is-rich p,.note-body.is-rich div{min-height:1.9em;white-space:pre-wrap}
+.note-body.is-rich h3{margin:var(--sp3) 0 var(--sp1);font-size:20px;font-weight:500;line-height:1.5}
+.note-body.is-rich blockquote{margin:var(--sp2) 0;padding-left:var(--sp2);border-left:4px solid var(--apricot);color:var(--ink-soft);white-space:pre-wrap}
+.note-body.is-rich strong,.note-body.is-rich b{font-weight:500;color:var(--terra)}
+.note-body.is-rich img{margin:var(--sp2) auto;border-radius:var(--r);height:auto}
+
+/* 로그인한 브라우저에서만 보이는 관리 버튼 */
+.note-admin[hidden]{display:none}
+.note-admin{display:flex;justify-content:flex-end;margin:var(--sp2) 0}
+
+/* ---------- 목록 (notes.html) ---------- */
+.note-list{list-style:none}
+.note a{display:grid;grid-template-columns:110px 1fr;gap:var(--sp3);align-items:start;padding:var(--sp3) 0;border-bottom:1px solid var(--line)}
+.note-date{font-size:14px;font-weight:500;color:var(--ink-soft);padding-top:3px}
+.note .note-cat{display:inline-block;font-weight:500;margin-bottom:var(--sp1)}
+.note h2{font-size:18px;font-weight:500;line-height:1.5}
+.note p{margin-top:6px;font-size:14px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.note a:hover h2{color:var(--terra)}
+.more-link{font-size:14px;font-weight:500;border-bottom:1px solid currentColor;padding-bottom:2px}
+.more-link:hover{color:var(--terra)}
+.list .note-back{margin-top:var(--sp8)}
+
+@media (max-width:767px){
+  .note a{grid-template-columns:1fr;gap:6px}
+  .note-date{padding-top:0;font-size:13px}
+  .note-detail{padding-top:calc(var(--header) + var(--sp4))}
+  .note-back .btn{width:100%}
+}

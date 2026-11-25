@@ -105,14 +105,9 @@
   document.fonts && document.fonts.ready.then(()=>{ if(root.classList.contains('motion')){ measure(); update(); } });
   applyMode();
 
-  /* ---- Notes 게시판 ----
-     TODO: 게시판(예: Supabase)을 연결하면 NOTES 대신 불러온 글 목록을 renderNotes()에 넘겨주세요.
-     글 하나의 형태: { date:'2026.10.17', cat:'회고', title:'제목', excerpt:'요약', url:'상세 주소' } */
-  const NOTES = [
-    { date:'2026.10.17', cat:'회고',   title:'포트폴리오 디자인을 미니멀 방향으로 바꾼 이유', excerpt:'카드형 레이아웃에서 큰 타이포 중심으로 바꾸면서 고민한 것들', url:'' },
-    { date:'2026.10.10', cat:'정리',   title:'스크롤에 따라 작아지는 섹션 제목 만들기',     excerpt:'position: sticky와 스크롤 진행률로 제목 전환을 구현한 과정', url:'' },
-    { date:'2026.09.28', cat:'작업기', title:'카페 브랜딩 프로젝트 컬러 시스템 정리',       excerpt:'밀크 크림과 테라코타를 중심으로 팔레트를 정한 기준', url:'' },
-  ];
+  /* ---- Notes 게시판 (Supabase notes 테이블) ----
+     글은 Supabase Table Editor에서 추가합니다. is_published를 true로 해야 보입니다.
+     연결 정보는 js/supabase.js에 있습니다. */
   const MAX_NOTES = 5; // 메인에 보여줄 최대 글 수
   const escHTML = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function renderNotes(list){
@@ -125,7 +120,27 @@
     document.getElementById('notes-empty').hidden = list.length > 0;
     if(root.classList.contains('motion')){ measure(); update(); }
   }
-  renderNotes(NOTES);
+  async function loadNotes(){
+    try{
+      const rows = await fetchNotes({
+        select: 'id,title,category,excerpt,published_at',
+        order: 'published_at.desc,id.desc',
+        limit: MAX_NOTES
+      });
+      renderNotes(rows.map(r => ({
+        date: r.published_at.replaceAll('-', '.'),
+        cat: r.category,
+        title: r.title,
+        excerpt: r.excerpt,
+        url: `./note.html?id=${r.id}`
+      })));
+    }catch(err){
+      console.error('Notes 불러오기 실패:', err);
+      document.getElementById('notes-empty').textContent = '글을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
+      renderNotes([]);
+    }
+  }
+  loadNotes();
 
   /* ---- 문의 폼 ---- */
   const form = document.getElementById('contact-form');
