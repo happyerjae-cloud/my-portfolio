@@ -17,6 +17,14 @@
 .note-body.is-rich blockquote{margin:var(--sp2) 0;padding-left:var(--sp2);border-left:4px solid var(--apricot);color:var(--ink-soft);white-space:pre-wrap}
 .note-body.is-rich strong,.note-body.is-rich b{font-weight:500;color:var(--terra)}
 .note-body.is-rich img{margin:var(--sp2) auto;border-radius:var(--r);height:auto}
+/* 사진 정렬 (기본 가운데) · 자르기 (원본은 그대로, 보이는 비율만 바꿈) */
+.note-body.is-rich img[data-align="left"]{margin-left:0}
+.note-body.is-rich img[data-align="right"]{margin-right:0}
+.note-body.is-rich img[data-crop]{object-fit:cover}
+.note-body.is-rich img[data-crop="1x1"]{aspect-ratio:1/1}
+.note-body.is-rich img[data-crop="4x3"]{aspect-ratio:4/3}
+.note-body.is-rich img[data-crop="16x9"]{aspect-ratio:16/9}
+.note-body.is-rich img[data-crop="3x4"]{aspect-ratio:3/4}
 
 /* 로그인한 브라우저에서만 보이는 관리 버튼 */
 .note-admin[hidden]{display:none}

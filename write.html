@@ -18,7 +18,7 @@
 
 <header class="site-header">
   <div class="shell">
-    <h1 class="logo"><a href="./index.html">jeongJAEeun</a></h1>
+    <h1 class="logo"><a href="./index.html">jeongJAE</a></h1>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기">
       <span></span><span></span><span></span>
     </button>
@@ -28,7 +28,7 @@
 <nav class="menu" id="menu" aria-label="주 메뉴">
   <div class="menu-top">
     <div class="shell">
-      <a href="./index.html" class="logo">jeongJAEeun</a>
+      <a href="./index.html" class="logo">jeongJAE</a>
       <button class="menu-close" type="button" aria-label="메뉴 닫기"><span></span><span></span></button>
     </div>
   </div>
@@ -98,17 +98,38 @@
             <button type="button" id="photo">사진 추가</button>
             <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
             <div class="img-tools" id="img-tools" hidden>
-              <label for="img-size">사진 크기 <output id="img-size-out">100%</output></label>
-              <input type="range" id="img-size" min="20" max="100" step="5">
-              <button type="button" data-size="35">작게</button>
-              <button type="button" data-size="60">중간</button>
-              <button type="button" data-size="100">크게</button>
-              <button type="button" id="img-remove">사진 삭제</button>
+              <button type="button" id="img-toggle" aria-expanded="false" aria-controls="img-panel">사진 도구 펼치기 ▾</button>
+              <div class="img-panel" id="img-panel" hidden>
+                <label for="img-size">사진 크기 <output id="img-size-out">100%</output></label>
+                <input type="range" id="img-size" min="20" max="100" step="5">
+                <button type="button" data-size="35">작게</button>
+                <button type="button" data-size="60">중간</button>
+                <button type="button" data-size="100">크게</button>
+                <button type="button" id="img-remove">사진 삭제</button>
+                <div class="img-row" role="group" aria-label="사진 정렬">
+                  <span>정렬</span>
+                  <button type="button" data-set-align="left">왼쪽</button>
+                  <button type="button" data-set-align="">가운데</button>
+                  <button type="button" data-set-align="right">오른쪽</button>
+                </div>
+                <div class="img-row" role="group" aria-label="사진 자르기">
+                  <span>자르기</span>
+                  <button type="button" data-set-crop="">원본</button>
+                  <button type="button" data-set-crop="1x1">1:1</button>
+                  <button type="button" data-set-crop="4x3">4:3</button>
+                  <button type="button" data-set-crop="16x9">16:9</button>
+                  <button type="button" data-set-crop="3x4">3:4</button>
+                </div>
+                <div class="img-row" id="img-pos-row" hidden>
+                  <label for="img-pos">보이는 부분</label>
+                  <input type="range" id="img-pos" min="0" max="100" step="1">
+                </div>
+              </div>
             </div>
           </div>
           <div class="note-body is-rich area" id="area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label"></div>
         </div>
-        <p class="hint">사진은 커서가 있는 문단 아래에 들어갑니다. 끌어다 놓거나 붙여넣어도 됩니다. 사진을 누르면 크기를 바꾸거나 삭제할 수 있습니다.</p>
+        <p class="hint">사진은 커서가 있는 문단 아래에 들어갑니다. 끌어다 놓거나 붙여넣어도 됩니다. 사진을 누른 뒤 ‘사진 도구 펼치기’를 누르면 크기·정렬·자르기를 바꾸거나 삭제할 수 있습니다.</p>
 
         <div class="foot">
           <label class="check"><input type="checkbox" id="w-public"> 공개하기 (체크하지 않으면 임시저장)</label>

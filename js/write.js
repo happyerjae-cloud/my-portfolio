@@ -139,6 +139,7 @@
     }));
     range = null;
     pick(null);
+    openPanel(false);
     dirty = false;
     show('editor');
   }
@@ -179,6 +180,24 @@
     if(!img) return;
     img.classList.add('picked');
     showSize(parseInt(img.style.width, 10) || 100);
+    showLayout();
+  }
+  // 정렬·자르기 버튼의 선택 상태와 위치 막대 표시
+  function showLayout(){
+    const { align = '', crop = '' } = picked.dataset;
+    document.querySelectorAll('[data-set-align]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setAlign === align));
+    document.querySelectorAll('[data-set-crop]').forEach(b => b.setAttribute('aria-pressed', b.dataset.setCrop === crop));
+    $('img-pos-row').hidden = !crop;
+    const pos = parseInt(picked.style.objectPosition, 10);
+    $('img-pos').value = Number.isNaN(pos) ? 50 : pos;
+  }
+  function setData(name, value){
+    if(!picked) return;
+    if(value) picked.dataset[name] = value;
+    else delete picked.dataset[name];
+    if(name === 'crop' && !value) picked.style.objectPosition = '';
+    showLayout();
+    dirty = true;
   }
   function showSize(size){
     $('img-size').value = size;
@@ -190,10 +209,24 @@
     showSize(size);
     dirty = true;
   }
+  // 사진 도구는 접힌 상태가 기본, 필요할 때만 펼침
+  function openPanel(open){
+    $('img-panel').hidden = !open;
+    $('img-toggle').setAttribute('aria-expanded', open);
+    $('img-toggle').textContent = open ? '사진 도구 접기 ▴' : '사진 도구 펼치기 ▾';
+  }
+  $('img-toggle').addEventListener('click', ()=> openPanel($('img-panel').hidden));
   area.addEventListener('click', e=> pick(e.target.tagName === 'IMG' ? e.target : null));
   area.addEventListener('input', ()=>{ if(picked) pick(null); });
   $('img-size').addEventListener('input', e=> resize(Number(e.target.value)));
   document.querySelectorAll('[data-size]').forEach(b => b.addEventListener('click', ()=> resize(Number(b.dataset.size))));
+  document.querySelectorAll('[data-set-align]').forEach(b => b.addEventListener('click', ()=> setData('align', b.dataset.setAlign)));
+  document.querySelectorAll('[data-set-crop]').forEach(b => b.addEventListener('click', ()=> setData('crop', b.dataset.setCrop)));
+  $('img-pos').addEventListener('input', e=>{
+    if(!picked) return;
+    picked.style.objectPosition = `${e.target.value}% ${e.target.value}%`;
+    dirty = true;
+  });
   $('img-remove').addEventListener('click', ()=>{
     const holder = picked.parentNode;
     picked.remove();

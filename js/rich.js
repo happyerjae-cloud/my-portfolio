@@ -2,7 +2,7 @@
    편집기로 쓴 글은 content 앞에 RICH_MARK가 붙은 HTML, 그 외(Table Editor에서 직접 쓴 글)는 일반 텍스트 */
 const RICH_MARK = '<!--rich-->';
 
-/* 허용한 태그만 새로 만들어 옮김. 속성은 이미지 주소(https)·설명·너비(%)만 남김 */
+/* 허용한 태그만 새로 만들어 옮김. 속성은 이미지 주소(https)·설명·너비(%)·정렬·자르기만 남김 */
 function cleanNodes(source){
   const ALLOWED = { P:'p', DIV:'p', H1:'h3', H2:'h3', H3:'h3', H4:'h3', BLOCKQUOTE:'blockquote', B:'strong', STRONG:'strong', I:'em', EM:'em', BR:'br', IMG:'img' };
   const out = document.createDocumentFragment();
@@ -18,6 +18,12 @@ function cleanNodes(source){
       img.alt = node.getAttribute('alt') || '';
       const width = /^(\d{1,3})%$/.exec(node.style.width);
       if(width && +width[1] >= 10 && +width[1] < 100) img.style.width = width[0];
+      if(['left','right'].includes(node.dataset.align)) img.dataset.align = node.dataset.align;
+      if(['1x1','4x3','16x9','3x4'].includes(node.dataset.crop)){
+        img.dataset.crop = node.dataset.crop;
+        const pos = /^(\d{1,3})% \1%$/.exec(node.style.objectPosition);
+        if(pos && +pos[1] <= 100) img.style.objectPosition = pos[0];
+      }
       out.append(img);
       return;
     }

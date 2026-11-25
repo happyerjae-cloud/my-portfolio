@@ -30,6 +30,13 @@
 .img-tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp1);width:100%;padding-top:var(--sp1);border-top:1px solid var(--cream)}
 .write .img-tools label{margin:0;padding:0 var(--sp1);min-width:130px}
 .img-tools input[type=range]{flex:1;min-width:160px;min-height:40px;accent-color:var(--terra)}
+.img-panel{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp1);width:100%}
+.img-panel[hidden]{display:none}
+#img-toggle{font-weight:500}
+.img-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp1);width:100%}
+.img-row[hidden]{display:none}
+.img-row span,.write .img-row label{min-width:130px;padding:0 var(--sp1);font-size:14px;font-weight:500}
+.toolbar button[aria-pressed="true"]{background:var(--ink);color:var(--cream)}
 .area img{cursor:pointer}
 .area img.picked{outline:4px solid var(--terra);outline-offset:2px}
 .note-body.area{min-height:400px;padding:var(--sp2);border-bottom:0;outline:none}
