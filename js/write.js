@@ -29,6 +29,17 @@
   }
   const db = window.supabase.createClient(SUPABASE_URL, PUBLISHABLE_KEY);
 
+  // write.html → Notes 글, write.html?type=works → Works 작업물
+  const works = new URLSearchParams(location.search).get('type') === 'works';
+  const TABLE = works ? 'projects' : 'notes';
+  const KIND = works ? 'works' : 'notes'; // 화면의 data-for · data-tab 값
+  const WORD = works ? '작업물' : '글';
+  document.querySelectorAll('[data-for]').forEach(el => el.hidden = el.dataset.for !== KIND);
+  document.querySelector(`[data-tab="${KIND}"]`).setAttribute('aria-current', 'page');
+  $('manage-title').textContent = `${WORD} 관리`;
+  $('new').textContent = works ? '새 작업물 등록' : '새 글 쓰기';
+  if(works) $('excerpt-label').textContent = '짧은 설명 (전체 목록 카드에 보임)';
+
   let editingId = null;
   let dirty = false;
   let busy = 0; // 업로드 중인 사진 수
@@ -51,29 +62,34 @@
   });
   $('logout').addEventListener('click', async ()=>{ await db.auth.signOut(); show('login'); });
 
-  /* ---- 글 관리 목록 ---- */
+  /* ---- 관리 목록 ---- */
   async function openManage(message){
     dirty = false;
     show('manage');
-    $('manage-msg').textContent = '글을 불러오는 중입니다.';
-    const { data, error } = await db.from('notes')
-      .select('id,title,category,published_at,is_published')
-      .order('published_at', { ascending:false }).order('id', { ascending:false });
-    if(error){ $('manage-msg').textContent = `글을 불러오지 못했습니다: ${error.message}`; return; }
-    $('manage-msg').textContent = message || (data.length ? '' : '아직 작성된 글이 없습니다.');
+    $('manage-msg').textContent = '불러오는 중입니다.';
+    const { data, error } = works
+      ? await db.from('projects').select('id,title,category,year,is_published,is_featured,sort_order')
+          .order('sort_order').order('id', { ascending:false })
+      : await db.from('notes').select('id,title,category,published_at,is_published')
+          .order('published_at', { ascending:false }).order('id', { ascending:false });
+    if(error){ $('manage-msg').textContent = `불러오지 못했습니다: ${error.message}`; return; }
+    $('manage-msg').textContent = message || (data.length ? '' : `아직 등록된 ${WORD}이 없습니다.`);
 
     $('rows').replaceChildren(...data.map(n=>{
       const li = document.createElement('li');
       const info = document.createElement('div');
       const meta = document.createElement('p');
       meta.className = 'meta';
-      meta.textContent = `${n.published_at.replaceAll('-', '.')} · ${n.category} · ${n.is_published ? '공개' : '임시저장'}`;
+      const state = n.is_published ? '공개' : '임시저장';
+      meta.textContent = works
+        ? `${n.year} · ${n.category} · ${state}${n.is_featured ? ' · 메인 노출' : ''} · 순서 ${n.sort_order}`
+        : `${n.published_at.replaceAll('-', '.')} · ${n.category} · ${state}`;
       const title = document.createElement('h3');
       title.textContent = n.title;
       info.append(meta, title);
       const actions = document.createElement('div');
       actions.className = 'bar-actions';
-      [['수정', ()=> openEditor(n.id)], ['삭제', ()=> removeNote(n)]].forEach(([label, fn])=>{
+      [['수정', ()=> openEditor(n.id)], ['삭제', ()=> removeItem(n)]].forEach(([label, fn])=>{
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'btn-sub'; b.textContent = label;
         b.setAttribute('aria-label', `${n.title} ${label}`);
@@ -84,21 +100,20 @@
       return li;
     }));
 
-    $('cats').replaceChildren(...[...new Set(['회고','정리','작업기', ...data.map(n => n.category)])].map(c => new Option(c)));
+    if(!works) $('cats').replaceChildren(...[...new Set(['회고','정리','작업기', ...data.map(n => n.category)])].map(c => new Option(c)));
   }
 
-  async function removeNote(n){
-    if(!confirm(`'${n.title}' 글을 삭제할까요? 되돌릴 수 없습니다.`)) return;
-    const { data, error } = await db.from('notes').delete().eq('id', n.id).select('content');
+  async function removeItem(n){
+    if(!confirm(`'${n.title}' ${WORD}을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+    const { data, error } = await db.from(TABLE).delete().eq('id', n.id).select(works ? 'content,image_url' : 'content');
     // 권한이 없으면 오류 없이 0건이 반환됨
     if(error || !data.length){ $('manage-msg').textContent = '삭제하지 못했습니다. 쓰기 권한 설정을 확인해 주세요.'; return; }
 
-    // 글에 있던 사진도 저장소에서 삭제
+    // 본문 사진과 대표 사진도 저장소에서 삭제
     const prefix = db.storage.from(BUCKET).getPublicUrl('').data.publicUrl;
-    const files = [...parseRich(data[0].content || '').querySelectorAll('img')]
-      .map(img => img.getAttribute('src'))
-      .filter(src => src.startsWith(prefix))
-      .map(src => src.slice(prefix.length));
+    const sources = [...parseRich(data[0].content || '').querySelectorAll('img')].map(img => img.getAttribute('src'));
+    if(data[0].image_url) sources.push(data[0].image_url);
+    const files = sources.filter(src => src.startsWith(prefix)).map(src => src.slice(prefix.length));
     if(files.length) await db.storage.from(BUCKET).remove(files);
     openManage('삭제했습니다.');
   }
@@ -115,18 +130,33 @@
   }
 
   async function openEditor(id){
-    let note = { title:'', category:'', excerpt:'', content:'', published_at: today(), is_published:false };
+    let note = works
+      ? { title:'', category:'', year: new Date().getFullYear(), summary:'', description:'', tags:[], image_url:'', video_urls:[], url:'', content:'', is_featured:false, sort_order:0, is_published:false }
+      : { title:'', category:'', excerpt:'', content:'', published_at: today(), is_published:false };
     if(id){
-      const { data, error } = await db.from('notes').select('*').eq('id', id).single();
-      if(error){ $('manage-msg').textContent = `글을 불러오지 못했습니다: ${error.message}`; return; }
+      const { data, error } = await db.from(TABLE).select('*').eq('id', id).single();
+      if(error){ $('manage-msg').textContent = `불러오지 못했습니다: ${error.message}`; return; }
       note = data;
     }
     editingId = id || null;
-    $('editor-title').textContent = id ? '글 수정' : '새 글';
+    $('editor-title').textContent = id ? `${WORD} 수정` : `새 ${WORD}`;
     $('w-title').value = note.title;
-    $('w-cat').value = note.category;
-    $('w-date').value = note.published_at;
-    $('w-excerpt').value = note.excerpt || '';
+    if(works){
+      $('p-cat').value = note.category;
+      $('p-year').value = note.year;
+      $('p-desc').value = note.description || '';
+      $('p-tags').value = (note.tags || []).join(', ');
+      $('p-image').value = note.image_url || '';
+      $('p-videos').value = (note.video_urls || []).join('\n');
+      $('p-url').value = note.url || '';
+      $('p-featured').checked = note.is_featured;
+      $('p-order').value = note.sort_order;
+      showCover();
+    } else {
+      $('w-cat').value = note.category;
+      $('w-date').value = note.published_at;
+    }
+    $('w-excerpt').value = (works ? note.summary : note.excerpt) || '';
     $('w-public').checked = note.is_published;
     $('editor-msg').textContent = '';
 
@@ -324,28 +354,78 @@
     addImages(e.dataTransfer.files);
   });
 
+  /* ---- 대표 사진 (Works) ---- */
+  function showCover(){
+    const src = $('p-image').value.trim();
+    $('cover-preview').hidden = !src;
+    if(src) $('cover-preview').src = src;
+  }
+  $('p-image').addEventListener('change', showCover);
+  $('cover-btn').addEventListener('click', ()=> $('cover-file').click());
+  $('cover-file').addEventListener('change', async e=>{
+    const file = e.target.files[0];
+    e.target.value = '';
+    if(!file) return;
+    busy++;
+    $('save').disabled = $('cover-btn').disabled = true;
+    $('editor-msg').textContent = '대표 사진을 올리는 중입니다.';
+    let failed = '';
+    try{ $('p-image').value = await upload(file); showCover(); dirty = true; }
+    catch(err){ console.error('사진 업로드 실패:', err); failed = `대표 사진을 올리지 못했습니다. ${err.message}`; }
+    busy--;
+    $('save').disabled = busy > 0;
+    $('cover-btn').disabled = false;
+    $('editor-msg').textContent = failed;
+  });
+
   /* ---- 저장 ---- */
+  // 입력값을 확인해 저장할 내용을 만듦. 문제가 있으면 안내 문구(문자열)를 반환
+  function noteFields(){
+    const category = $('w-cat').value.trim();
+    const published_at = $('w-date').value;
+    if(!category || !published_at) return '제목, 분류, 날짜를 입력해 주세요.';
+    return { category, published_at, excerpt: $('w-excerpt').value.trim() || null };
+  }
+  function workFields(){
+    const category = $('p-cat').value;
+    const year = Number($('p-year').value);
+    const image_url = $('p-image').value.trim();
+    if(!category || !Number.isInteger(year) || year < 1 || !image_url) return '제목, 분야, 연도, 대표 사진을 입력해 주세요.';
+    const video_urls = $('p-videos').value.split('\n').map(v => v.trim()).filter(Boolean);
+    if(video_urls.some(v => !/^https:\/\/\S+$/.test(v))) return '동영상 링크는 https://로 시작하는 주소를 한 줄에 하나씩 입력해 주세요.';
+    const url = $('p-url').value.trim();
+    if(url && !/^https?:\/\/\S+$/.test(url)) return '작업물 사이트 주소는 https://로 시작해야 합니다.';
+    return {
+      category, year, image_url, video_urls,
+      url: url || null,
+      summary: $('w-excerpt').value.trim() || null,
+      description: $('p-desc').value.trim() || null,
+      tags: $('p-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+      is_featured: $('p-featured').checked,
+      sort_order: Math.trunc(Number($('p-order').value)) || 0
+    };
+  }
+
   $('editor').addEventListener('submit', async e=>{
     e.preventDefault();
     if(busy) return;
     const title = $('w-title').value.trim();
-    const category = $('w-cat').value.trim();
-    const published_at = $('w-date').value;
-    if(!title || !category || !published_at){ $('editor-msg').textContent = '제목, 분류, 날짜를 입력해 주세요.'; return; }
+    const fields = works ? workFields() : noteFields();
+    if(!title){ $('editor-msg').textContent = '제목을 입력해 주세요.'; return; }
+    if(typeof fields === 'string'){ $('editor-msg').textContent = fields; return; }
 
     const box = document.createElement('div');
     box.append(cleanNodes(area));
     const empty = !box.textContent.trim() && !box.querySelector('img');
     const row = {
-      title, category, published_at,
-      excerpt: $('w-excerpt').value.trim() || null,
+      title, ...fields,
       content: empty ? null : RICH_MARK + box.innerHTML,
       is_published: $('w-public').checked
     };
 
     $('save').disabled = true;
     $('editor-msg').textContent = '저장 중입니다.';
-    const query = editingId ? db.from('notes').update(row).eq('id', editingId) : db.from('notes').insert(row);
+    const query = editingId ? db.from(TABLE).update(row).eq('id', editingId) : db.from(TABLE).insert(row);
     const { data, error } = await query.select('id');
     $('save').disabled = false;
     if(error || !data.length){

@@ -147,6 +147,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .more-link span{color:var(--primary)}
 .more-link .chev{display:inline-flex;vertical-align:middle;margin-left:2px}
 .more-link:hover{color:var(--primary)}
+.works-empty{padding:var(--sp6) 0;text-align:center;color:var(--ink-soft)}
+.works-empty[hidden]{display:none}
 .works-more{margin-top:var(--sp8);text-align:center}
 
 /* ---------- Notes ---------- */

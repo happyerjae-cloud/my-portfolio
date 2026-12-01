@@ -142,6 +142,44 @@
   }
   loadNotes();
 
+  /* ---- Works 대표 작업 (Supabase projects 테이블) ----
+     is_published와 is_featured를 모두 true로 해야 보입니다. */
+  const MAX_PROJECTS = 4; // 메인에 보여줄 최대 작업 수
+  function projectHTML(p, i){
+    const img = `<img src="${escHTML(p.image_url)}" alt="${escHTML(p.title)} 대표 이미지">`;
+    const url = `./work.html?id=${escHTML(p.id)}`;
+    const desc = p.description || p.summary;
+    return `
+      <article class="project">
+        <h3><span class="no">${String(i + 1).padStart(2, '0')}</span>${escHTML(p.title)}</h3>
+        <a href="${url}" class="p-img" aria-label="${escHTML(p.title)} 자세히 보기">${img}</a>
+        ${desc ? `<p>${escHTML(desc)}</p>` : ''}
+        <div class="p-foot">
+          <ul class="tags">${p.tags.map(t => `<li>${escHTML(t)}</li>`).join('')}</ul>
+          <a href="${url}" class="more-link">자세히 보기</a>
+        </div>
+      </article>`;
+  }
+  async function loadProjects(){
+    const empty = document.getElementById('works-empty');
+    try{
+      const rows = await fetchProjects({
+        select: 'id,title,summary,description,tags,image_url',
+        is_featured: 'eq.true',
+        limit: MAX_PROJECTS
+      });
+      document.getElementById('project-list').innerHTML = rows.map(projectHTML).join('');
+      empty.textContent = '작업물을 준비하고 있습니다.';
+      empty.hidden = rows.length > 0;
+    }catch(err){
+      console.error('Works 불러오기 실패:', err);
+      empty.textContent = '작업물을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
+    }
+    if(root.classList.contains('motion')){ measure(); update(); }
+    headerBg();
+  }
+  loadProjects();
+
   /* ---- 문의 폼 ---- */
   const form = document.getElementById('contact-form');
   const status = document.getElementById('form-status');

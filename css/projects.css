@@ -79,6 +79,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card a:hover h2{color:var(--primary)}
 .empty{padding:var(--sp10) 0;text-align:center;color:var(--ink-soft)}
 
+/* 로그인한 브라우저에서만 보이는 관리 버튼 */
+.note-admin{display:flex;justify-content:flex-end;margin:var(--sp2) 0}
+.note-admin[hidden]{display:none}
+
 .load-more{margin-top:var(--sp8);text-align:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp1);min-height:50px;padding:0 var(--sp4);border-radius:var(--r);background:var(--primary);color:var(--bg);font-size:15px;font-weight:500;transition:background .2s ease}
 .btn:hover{background:#244a40}

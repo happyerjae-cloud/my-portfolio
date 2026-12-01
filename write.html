@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>글쓰기 — 정재은 Portfolio</title>
+<title>관리 — 정재은 Portfolio</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="정재은의 기록 — 작업하면서 배운 것과 생각">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,8 +61,12 @@
 
       <!-- 글 관리 목록 -->
       <section id="manage" hidden>
+        <nav class="tabs" aria-label="관리 대상">
+          <a href="./write.html" data-tab="notes">Notes 글</a>
+          <a href="./write.html?type=works" data-tab="works">Works 작업물</a>
+        </nav>
         <div class="bar">
-          <h2>글 관리</h2>
+          <h2 id="manage-title">글 관리</h2>
           <div class="bar-actions">
             <button type="button" class="btn-sub" id="logout">로그아웃</button>
             <button type="button" class="btn" id="new">새 글 쓰기</button>
@@ -81,12 +85,44 @@
 
         <label for="w-title">제목</label>
         <input id="w-title" type="text">
-        <div class="cols">
+        <div class="cols" data-for="notes">
           <div><label for="w-cat">분류</label><input id="w-cat" type="text" list="cats" autocomplete="off"><datalist id="cats"></datalist></div>
           <div><label for="w-date">날짜</label><input id="w-date" type="date"></div>
         </div>
-        <label for="w-excerpt">요약 (목록에 보이는 한 줄)</label>
+        <div class="cols" data-for="works">
+          <div>
+            <label for="p-cat">분야</label>
+            <select id="p-cat">
+              <option value="">선택하세요</option>
+              <option>UI/UX</option><option>WEB</option><option>BRANDING</option><option>AI VISUAL</option><option>3D</option>
+            </select>
+          </div>
+          <div><label for="p-year">연도</label><input id="p-year" type="number" min="1990" max="2100" step="1"></div>
+        </div>
+        <label for="w-excerpt" id="excerpt-label">요약 (목록에 보이는 한 줄)</label>
         <input id="w-excerpt" type="text">
+
+        <div data-for="works">
+          <label for="p-desc">긴 설명 (메인 화면과 상세 페이지)</label>
+          <textarea id="p-desc" rows="3"></textarea>
+          <label for="p-tags">태그 (쉼표로 구분)</label>
+          <input id="p-tags" type="text" placeholder="BRANDING, GRAPHIC">
+
+          <label for="p-image">대표 사진 (메인·전체 목록에만 보임)</label>
+          <div class="cover-row">
+            <input id="p-image" type="text" placeholder="사진을 올리거나 ./img/파일명 입력">
+            <button type="button" class="btn-sub" id="cover-btn">사진 올리기</button>
+            <input type="file" id="cover-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+          </div>
+          <img class="cover-preview" id="cover-preview" alt="대표 사진 미리보기" hidden>
+
+          <label for="p-videos">동영상 링크 (한 줄에 하나)</label>
+          <textarea id="p-videos" rows="3" placeholder="https://youtu.be/..."></textarea>
+          <p class="hint">유튜브·비메오 링크는 상세 페이지에서 바로 재생되고, 그 밖의 링크는 버튼으로 표시됩니다.</p>
+
+          <label for="p-url">작업물 사이트 주소 (선택)</label>
+          <input id="p-url" type="url" placeholder="https://">
+        </div>
 
         <p class="label" id="body-label">본문</p>
         <div class="compose">
@@ -130,6 +166,12 @@
           <div class="note-body is-rich area" id="area" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label"></div>
         </div>
         <p class="hint">사진은 커서가 있는 문단 아래에 들어갑니다. 끌어다 놓거나 붙여넣어도 됩니다. 사진을 누른 뒤 ‘사진 도구 펼치기’를 누르면 크기·정렬·자르기를 바꾸거나 삭제할 수 있습니다.</p>
+
+        <div data-for="works">
+          <label class="check"><input type="checkbox" id="p-featured"> 메인 화면에 노출 (최대 4개)</label>
+          <label for="p-order">순서 (숫자가 작을수록 먼저)</label>
+          <input id="p-order" type="number" step="1">
+        </div>
 
         <div class="foot">
           <label class="check"><input type="checkbox" id="w-public"> 공개하기 (체크하지 않으면 임시저장)</label>

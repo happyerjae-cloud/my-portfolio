@@ -1,16 +1,4 @@
-/* TODO: 실제 프로젝트로 바꿔주세요. 위에 있을수록 먼저 보입니다.
-   url: 상세 페이지 주소 (아직 없으면 '' 로 두면 클릭되지 않는 카드로 표시) */
-const PROJECTS = [
-  { title:'카페 브랜드 아이덴티티', cat:'BRANDING',  year:2026, img:'./img/project-1.jpg', desc:'동네 로스터리 카페의 로고, 컬러, 패키지, 메뉴판까지 하나의 톤으로 정리한 브랜딩 프로젝트', url:'' },
-  { title:'모바일 주문 앱 UI',      cat:'UI/UX',     year:2026, img:'./img/project-2.jpg', desc:'매장 대기 없이 미리 주문하고 픽업하는 흐름을 설계한 모바일 앱', url:'' },
-  { title:'브랜드 웹사이트 리뉴얼',  cat:'WEB',       year:2025, img:'./img/project-3.jpg', desc:'오래된 홈페이지를 반응형으로 다시 설계하고 직접 퍼블리싱', url:'' },
-  { title:'디저트 패키지 키 비주얼', cat:'AI VISUAL', year:2025, img:'./img/project-1.jpg', desc:'생성형 AI로 시즌 디저트 패키지의 키 비주얼을 제작', url:'' },
-  { title:'굿즈 3D 목업',          cat:'3D',        year:2025, img:'./img/project-2.jpg', desc:'Blender로 브랜드 굿즈의 3D 목업과 제품 이미지를 제작', url:'' },
-  { title:'예약 서비스 UX 개선',    cat:'UI/UX',     year:2025, img:'./img/project-3.jpg', desc:'예약 단계의 이탈 지점을 찾아 화면 흐름을 다시 설계', url:'' },
-  { title:'베이커리 로고 리디자인',  cat:'BRANDING',  year:2024, img:'./img/project-1.jpg', desc:'오래된 베이커리 로고를 현재 매장 분위기에 맞게 정리', url:'' },
-  { title:'포트폴리오 랜딩 페이지',  cat:'WEB',       year:2024, img:'./img/project-2.jpg', desc:'HTML·CSS로 직접 구현한 개인 랜딩 페이지', url:'' },
-  { title:'공간 3D 렌더링',        cat:'3D',        year:2024, img:'./img/project-3.jpg', desc:'카페 인테리어 시안을 3D로 렌더링해 공간감을 미리 확인', url:'' },
-];
+/* 작업물은 Supabase projects 테이블에서 관리합니다. 연결 정보는 js/supabase.js */
 const CATS = ['UI/UX','WEB','BRANDING','AI VISUAL','3D'];
 const STEP = 6; // 처음 6개, 이후 6개씩
 const STORE = 'projects-list-state';
@@ -40,7 +28,7 @@ const STORE = 'projects-list-state';
   const moreBtn = document.getElementById('more-btn');
   const empty = document.getElementById('empty');
   const status = document.getElementById('list-status');
-  document.getElementById('total').textContent = PROJECTS.length;
+  let projects = [];
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -51,11 +39,12 @@ const STORE = 'projects-list-state';
   let cat = (saved && saved.cat) || (CATS.includes(urlCat) ? urlCat : 'ALL');
   let shown = (saved && saved.shown) || STEP;
 
-  const items = () => cat === 'ALL' ? PROJECTS : PROJECTS.filter(p => p.cat === cat);
+  const items = () => cat === 'ALL' ? projects : projects.filter(p => p.category === cat);
 
-  // 필터 버튼
+  // 필터 버튼 (개수는 데이터를 불러온 뒤에 셈)
+  function buildFilter(){
   ['ALL', ...CATS].forEach(c=>{
-    const n = c === 'ALL' ? PROJECTS.length : PROJECTS.filter(p => p.cat === c).length;
+    const n = c === 'ALL' ? projects.length : projects.filter(p => p.category === c).length;
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.cat = c;
@@ -70,22 +59,22 @@ const STORE = 'projects-list-state';
     });
     filterEl.appendChild(b);
   });
+  }
 
   function card(p){
     const body = `
-      <div class="thumb"><img src="${esc(p.img)}" alt="${esc(p.title)} 대표 이미지" loading="lazy"></div>
-      <div class="card-meta"><span class="cat">${esc(p.cat)}</span><span>${esc(p.year)}</span></div>
+      <div class="thumb"><img src="${esc(p.image_url)}" alt="${esc(p.title)} 대표 이미지" loading="lazy"></div>
+      <div class="card-meta"><span class="cat">${esc(p.category)}</span><span>${esc(p.year)}</span></div>
       <h2>${esc(p.title)}</h2>
-      <p>${esc(p.desc)}</p>`;
-    return p.url
-      ? `<li class="card"><a href="${esc(p.url)}">${body}</a></li>`
-      : `<li class="card"><div class="inner">${body}</div></li>`;
+      ${p.summary ? `<p>${esc(p.summary)}</p>` : ''}`;
+    return `<li class="card"><a href="./work.html?id=${esc(p.id)}">${body}</a></li>`;
   }
 
   function render(){
     filterEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
     const list = items();
     grid.innerHTML = list.slice(0, shown).map(card).join('');
+    empty.textContent = '이 분야의 프로젝트를 준비하고 있습니다.';
     empty.hidden = list.length > 0;
     const rest = list.length - shown;
     moreWrap.hidden = rest <= 0;
@@ -98,7 +87,7 @@ const STORE = 'projects-list-state';
     shown += STEP;
     render();
     const next = grid.children[first];
-    if(next){ const a = next.querySelector('a'); (a || next).setAttribute('tabindex', a ? '0' : '-1'); (a || next).focus({preventScroll:true}); }
+    if(next) next.querySelector('a').focus({preventScroll:true});
   });
 
   // 상세 페이지로 이동할 때 현재 상태 저장
@@ -129,7 +118,21 @@ const STORE = 'projects-list-state';
   }, {passive:true});
   addEventListener('resize', headerBg);
 
-  render();
+  document.getElementById('admin').hidden = !hasLogin();
+  async function load(){
+    try{
+      projects = await fetchProjects({ select: 'id,title,category,year,summary,image_url' });
+      document.getElementById('total').textContent = projects.length;
+      buildFilter();
+      render();
+      headerBg();
+      if(saved && typeof saved.y === 'number') requestAnimationFrame(()=> scrollTo(0, saved.y));
+    }catch(err){
+      console.error('Works 불러오기 실패:', err);
+      empty.textContent = '작업물을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
+      empty.hidden = false;
+    }
+  }
   headerBg();
-  if(saved && typeof saved.y === 'number') requestAnimationFrame(()=> scrollTo(0, saved.y));
+  load();
 })();

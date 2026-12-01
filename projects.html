@@ -52,11 +52,12 @@
 
   <section class="list" id="list" aria-label="전체 작업물">
     <div class="shell">
+      <div class="note-admin" id="admin" hidden><a href="./write.html?type=works" class="btn">작업물 관리</a></div>
       <div class="filter" role="group" aria-label="분야 필터" id="filter"></div>
 
       <div style="margin-top:var(--sp6)">
         <ul class="grid" id="grid"></ul>
-        <p class="empty" id="empty" hidden>이 분야의 프로젝트를 준비하고 있습니다.</p>
+        <p class="empty" id="empty" hidden></p>
       </div>
 
       <div class="load-more" id="load-more" hidden>
@@ -75,10 +76,11 @@
   >
   <div class="shell">
     <span class="f-logo">jeongJAE</span>
-    <span class="copy">© 2026 jeongJAE. All rights reserved.<a class="admin-link" href="./write.html" tabindex="-1" aria-hidden="true" rel="nofollow"></a></span>
+    <span class="copy">© 2026 jeongJAE. All rights reserved.<a class="admin-link" href="./write.html?type=works" tabindex="-1" aria-hidden="true" rel="nofollow"></a></span>
   </div>
 </footer>
 
+<script src="./js/supabase.js"></script>
 <script src="./js/projects.js"></script>
 
 </body>

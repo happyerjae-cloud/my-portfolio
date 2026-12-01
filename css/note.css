@@ -48,3 +48,11 @@
   .note-detail{padding-top:calc(var(--header) + var(--sp4))}
   .note-back .btn{width:100%}
 }
+
+/* ---------- 작업물 상세 (work.html) ---------- */
+.note-detail [hidden]{display:none}
+.work-videos{display:flex;flex-direction:column;align-items:center;gap:var(--sp2);margin-top:var(--sp4)}
+.work-videos:empty{display:none}
+.work-videos iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:var(--r);background:var(--surface)}
+.work-tags{display:flex;flex-wrap:wrap;gap:var(--sp1);margin-top:var(--sp4);list-style:none}
+.work-tags li{font-size:12px;font-weight:500;padding:6px 14px;border-radius:999px;background:var(--surface)}
