@@ -16,7 +16,7 @@
     if(e.key === 'Escape' && menu.classList.contains('open')) setMenu(false);
   });
 
-  document.querySelector('.site-header').style.backgroundColor = 'var(--cream)';
+  document.querySelector('.site-header').style.backgroundColor = 'var(--bg)';
 
   const $ = id => document.getElementById(id);
   const BUCKET = 'note-images';

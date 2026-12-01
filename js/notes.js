@@ -16,12 +16,12 @@
     if(e.key === 'Escape' && menu.classList.contains('open')) setMenu(false);
   });
 
-  /* ---- 헤더 배경: 스크롤하면 본문과 겹치지 않게 크림색, 이미지 푸터 위에서는 투명 ---- */
+  /* ---- 헤더 배경: 스크롤하면 본문과 겹치지 않게 배경색, 이미지 푸터 위에서는 투명 ---- */
   const header = document.querySelector('.site-header');
   const footer = document.querySelector('.site-footer');
   function headerBg(){
     const onFooter = footer.getBoundingClientRect().top <= header.offsetHeight;
-    header.style.backgroundColor = onFooter ? 'transparent' : 'var(--cream)';
+    header.style.backgroundColor = onFooter ? 'transparent' : 'var(--bg)';
   }
   addEventListener('scroll', headerBg, {passive:true});
   addEventListener('resize', headerBg);

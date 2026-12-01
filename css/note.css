@@ -4,7 +4,7 @@
 .note-status{padding:var(--sp8) 0;text-align:center;color:var(--ink-soft)}
 .note-head{padding-bottom:var(--sp4);border-bottom:1px solid var(--ink)}
 .note-info{display:flex;align-items:center;gap:var(--sp2);font-size:14px;font-weight:500;color:var(--ink-soft)}
-.note-cat{font-size:12px;padding:4px 12px;border-radius:999px;background:var(--oat);color:var(--ink)}
+.note-cat{font-size:12px;padding:4px 12px;border-radius:999px;background:var(--surface);color:var(--ink)}
 .note-head h2{margin-top:var(--sp2);font-size:clamp(24px,4vw,40px);font-weight:500;line-height:1.4}
 .note-excerpt{margin-top:var(--sp2);font-size:15px;color:var(--ink-soft)}
 .note-body{padding:var(--sp6) 0;font-size:16px;line-height:1.9;white-space:pre-wrap;border-bottom:1px solid var(--line)}
@@ -14,8 +14,8 @@
 .note-body.is-rich{white-space:normal}
 .note-body.is-rich p,.note-body.is-rich div{min-height:1.9em;white-space:pre-wrap}
 .note-body.is-rich h3{margin:var(--sp3) 0 var(--sp1);font-size:20px;font-weight:500;line-height:1.5}
-.note-body.is-rich blockquote{margin:var(--sp2) 0;padding-left:var(--sp2);border-left:4px solid var(--apricot);color:var(--ink-soft);white-space:pre-wrap}
-.note-body.is-rich strong,.note-body.is-rich b{font-weight:500;color:var(--terra)}
+.note-body.is-rich blockquote{margin:var(--sp2) 0;padding-left:var(--sp2);border-left:4px solid var(--accent);color:var(--ink-soft);white-space:pre-wrap}
+.note-body.is-rich strong,.note-body.is-rich b{font-weight:500;color:var(--primary)}
 .note-body.is-rich img{margin:var(--sp2) auto;border-radius:var(--r);height:auto}
 /* 사진 정렬 (기본 가운데) · 자르기 (원본은 그대로, 보이는 비율만 바꿈) */
 .note-body.is-rich img[data-align="left"]{margin-left:0}
@@ -37,9 +37,9 @@
 .note .note-cat{display:inline-block;font-weight:500;margin-bottom:var(--sp1)}
 .note h2{font-size:18px;font-weight:500;line-height:1.5}
 .note p{margin-top:6px;font-size:14px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.note a:hover h2{color:var(--terra)}
+.note a:hover h2{color:var(--primary)}
 .more-link{font-size:14px;font-weight:500;border-bottom:1px solid currentColor;padding-bottom:2px}
-.more-link:hover{color:var(--terra)}
+.more-link:hover{color:var(--primary)}
 .list .note-back{margin-top:var(--sp8)}
 
 @media (max-width:767px){
