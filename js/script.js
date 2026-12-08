@@ -86,7 +86,8 @@
     const y = header.offsetHeight;
     const area = bgAreas.find(el=>{ const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
     let bg = 'transparent';
-    if(area && !area.classList.contains('site-footer')){
+    // 인트로·푸터 위에서는 투명 유지 (인트로 배경 움직임이 헤더에 가려지지 않도록)
+    if(area && !area.classList.contains('site-footer') && !area.classList.contains('intro')){
       const c = getComputedStyle(area).backgroundColor;
       bg = (c === 'rgba(0, 0, 0, 0)' || c === 'transparent') ? pageBg : c;
     }

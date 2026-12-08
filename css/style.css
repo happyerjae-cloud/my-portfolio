@@ -81,6 +81,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .scroll-cue .txt{writing-mode:vertical-rl}
 @keyframes cue{0%{transform:translateY(-30px)}100%{transform:translateY(70px)}}
 
+/* 인트로 배경 움직임 (2026-12-08): 흐릿한 세이지 빛 두 개가 천천히 떠다니고, 얇은 원 선이 천천히 회전 */
+.intro{overflow:hidden}
+.intro .shell{z-index:1}
+.intro-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.intro-bg .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.7;will-change:transform}
+.intro-bg .blob-1{width:46vw;height:46vw;min-width:320px;min-height:320px;top:-10%;right:-8%;background:radial-gradient(circle,var(--accent) 0%,transparent 70%);animation:drift1 22s ease-in-out infinite alternate}
+.intro-bg .blob-2{width:38vw;height:38vw;min-width:280px;min-height:280px;bottom:-14%;left:-6%;background:radial-gradient(circle,var(--surface) 0%,transparent 70%);opacity:.9;animation:drift2 26s ease-in-out infinite alternate}
+.intro-bg .orbit{position:absolute;top:50%;left:62%;border:1px solid var(--accent);border-radius:50%;will-change:transform}
+.intro-bg .orbit i{position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--primary)}
+.intro-bg .orbit-1{width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;animation:spin 40s linear infinite}
+.intro-bg .orbit-2{width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;opacity:.6;animation:spin 70s linear infinite reverse}
+.intro-bg .orbit-2 i{background:var(--accent)}
+@keyframes drift1{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-8vw,6vh) scale(1.1)}100%{transform:translate(-14vw,-4vh) scale(.95)}}
+@keyframes drift2{0%{transform:translate(0,0) scale(1)}50%{transform:translate(10vw,-6vh) scale(1.08)}100%{transform:translate(18vw,4vh) scale(.92)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.intro-bg .blob,.intro-bg .orbit{animation:none}}
+
 /* 인트로 첫 진입 애니메이션 */
 .motion .intro-title h1 .ch{opacity:0;transform:translateY(40%);animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * 60ms + 150ms)}
 .motion .intro-title .lead,.motion .intro-desc,.motion .scroll-cue{opacity:0;animation:fade .8s ease forwards .9s}
