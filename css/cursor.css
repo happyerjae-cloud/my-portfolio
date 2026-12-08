@@ -1,0 +1,28 @@
+/* ---------- 배경 얇은 선 · 마우스 포인터 (insplanet 참고, 2026-12-08) ----------
+   요소는 js/cursor.js가 body 끝에 만들어 넣음. 색은 팔레트 변수만 사용 */
+
+/* 배경 원 두 개: 아주 옅은 1px 선. 클릭을 막지 않도록 pointer-events:none */
+#bg-line{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+#bg-line .circ{position:absolute;width:160vw;height:160vw;border:1px solid var(--ink);border-radius:50%;opacity:.08;will-change:transform;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#bg-line .circ-1{top:-1vw;left:35vw}
+#bg-line .circ-2{top:14vw;left:.5vw}
+
+/* 마우스 포인터: 마우스를 쓰는 기기에서만 표시 (터치 기기는 기본 그대로) */
+#cursor{display:none}
+@media (hover:hover) and (pointer:fine){
+  #cursor{display:block;position:fixed;top:0;left:0;z-index:9999;pointer-events:none;width:30px;height:30px;border-radius:50%;
+    -webkit-backdrop-filter:invert(1);backdrop-filter:invert(1);will-change:transform;
+    transition:width .3s cubic-bezier(.22,1,.36,1),height .3s cubic-bezier(.22,1,.36,1),opacity .25s}
+  #cursor.is-grow{width:60px;height:60px}
+  #cursor.is-view{width:100px;height:100px;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--primary)}
+  #cursor .cursor-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:var(--f-title);font-size:16px;font-weight:600;line-height:1.1;color:var(--bg);opacity:0;transition:opacity .2s}
+  #cursor.is-view .cursor-label{opacity:1;transition-delay:80ms}
+  #cursor.is-hide{opacity:0}
+}
+
+/* 동작 줄이기 설정: 선은 움직이지 않고, 포인터는 기본 커서 사용 */
+@media (prefers-reduced-motion:reduce){
+  #bg-line .circ{transition:none}
+  #cursor{display:none!important}
+}

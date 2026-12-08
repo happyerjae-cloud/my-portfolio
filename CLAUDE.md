@@ -12,6 +12,7 @@
 - `note.html` — Notes 글 상세 (`note.html?id=번호`, `css/note.css` · `js/note.js`). 글 데이터는 Supabase `notes` 테이블, 연결 정보는 `js/supabase.js`
 - `work.html` — Works 작업물 상세 (`work.html?id=번호`, `css/note.css` · `js/work.js`, 유튜브·비메오 영상 재생)
 - `write.html` — 관리자 전용 글쓰기·수정·삭제 (`write.html?type=works`는 작업물 등록·수정·삭제, 권한 SQL `supabase-works-admin.sql`) (메뉴에 링크 없음, 푸터 저작권 표기 오른쪽의 투명 버튼 `.admin-link`로 이동, `js/write.js` · `css/write.css`). 본문 서식·정리 규칙은 `js/rich.js`, 글쓰기 권한·사진 저장소 설정 SQL은 `supabase-storage.sql`
+- `css/cursor.css` · `js/cursor.js` — 배경 얇은 원 선 + 마우스 포인터 (insplanet 참고). 모든 페이지 공통, 요소는 JS가 만들어 넣음
 - `포트폴리오_디자인_수정사항.md` — 인트로·글꼴·색상 수정 제안 (2026-10-20 적용, Portfolio 타이틀 유지안)
 - `design-style.md` — 현재 디자인 기준: 색상·글꼴·간격·레이아웃 규칙, 체크리스트 (수정 전 반드시 확인)
 - `포트폴리오_기획서_기능정의서_수정사항2.md` — 기획·기능 기준 문서 (가장 최신)
