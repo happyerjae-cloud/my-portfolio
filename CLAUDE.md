@@ -6,7 +6,7 @@
 
 ## 파일 구조
 
-- `index.html` — 메인 페이지 (인트로 → Who am I → Works → Notes → Contact → 이미지 푸터)
+- `index.html` — 메인 페이지 (인트로 → 선언 문구 `.statement` → Who am I → Works → Notes → Contact → 이미지 푸터)
 - `projects.html` — 전체 작업물 목록 (분야 필터 · 6개씩 더 보기). 작업물 데이터는 Supabase `projects` 테이블(메인 Works도 같은 테이블에서 `is_featured`인 것 최대 4개), 처음 데이터를 넣는 SQL은 `supabase-works.sql`
 - `notes.html` — 전체 글 목록 (분류 필터 · 6개씩 더 보기, `css/note.css` · `js/notes.js`)
 - `note.html` — Notes 글 상세 (`note.html?id=번호`, `css/note.css` · `js/note.js`). 글 데이터는 Supabase `notes` 테이블, 연결 정보는 `js/supabase.js`

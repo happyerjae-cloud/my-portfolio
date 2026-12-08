@@ -104,6 +104,34 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes rise{to{opacity:1;transform:none}}
 @keyframes fade{to{opacity:1}}
 
+/* ---------- 선언 문구 (인트로 다음, 2026-12-08) ----------
+   처음엔 영어만 보이고, 스크롤하면 같은 자리에서 한글로 바뀜 (insplanet 'beyond-swap' 참고)
+   JS가 html에 .swap, 섹션에 .is-in(영어 등장)·.is-ko(한글로 전환)를 붙임. JS가 없거나 동작 줄이기면 영어·한글을 위아래로 함께 표시 */
+.statement{position:relative;background:var(--bg)}
+.statement-stage{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:var(--sp10) 0}
+.statement .shell{width:100%;display:grid}
+.statement-title{font-family:var(--f-title);font-weight:600;font-size:clamp(44px,6vw,96px);line-height:1.05;letter-spacing:-.01em}
+.statement-title span,.statement-text span{display:block;white-space:nowrap}
+.statement-title .line-2{padding-left:8vw;color:var(--primary)}
+.statement-text{margin-top:var(--sp4);font-size:clamp(24px,calc(14px + 1.8vw),44px);font-weight:500;line-height:1.4}
+.statement-text .line-2{padding-left:8vw}
+.statement-text em{font-style:normal;color:var(--primary)}
+
+.swap .statement{height:230vh}
+.swap .statement-stage{position:sticky;top:0;height:100vh;height:100svh;min-height:0;padding:0}
+.swap .statement-title,.swap .statement-text{grid-area:1/1;align-self:center;margin:0}
+.swap .statement-title span,.swap .statement-text span{opacity:0;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.swap .statement-title .line-1{transform:translateX(-6vw)}
+.swap .statement-title .line-2{transform:translateX(6vw);transition-delay:.12s}
+.swap .statement-text span{transform:translateY(50px)}
+.swap .statement-text .line-2{transition-delay:.12s}
+/* 영어 등장 */
+.swap .statement.is-in .statement-title span{opacity:1;transform:none}
+/* 한글로 전환: 영어는 위로 사라지고 한글이 아래에서 올라옴 */
+.swap .statement.is-ko .statement-title span{opacity:0;transform:translateY(-50px)}
+.swap .statement.is-ko .statement-text span{opacity:1;transform:none;transition-delay:.2s}
+.swap .statement.is-ko .statement-text .line-2{transition-delay:.32s}
+
 /* ---------- pinned sections (Who am I · Works · Contact) ---------- */
 .pin{position:relative;padding:var(--sp10) 0}
 .pin-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--sp4)}
@@ -225,6 +253,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (max-width:767px){
   .shell{padding:0 var(--sp2)}
   .logo{font-size:19px}
+  .statement-stage{min-height:80vh;min-height:80svh;padding:var(--sp8) 0}
+  .statement-title{font-size:clamp(36px,11vw,48px)}
+  .statement-title .line-2,.statement-text .line-2{padding-left:var(--sp2)}
+  .statement-text{font-size:clamp(18px,5.4vw,24px)}
+  .swap .statement{height:200vh}
   .intro-desc{right:var(--sp2);top:calc(var(--header) + var(--sp4))}
   .intro-title{left:var(--sp2);right:var(--sp2);bottom:150px}
   .scroll-cue{right:var(--sp2);bottom:var(--sp3)}

@@ -6,6 +6,24 @@
   const h1 = document.querySelector('.intro-title h1');
   h1.innerHTML = [...h1.textContent].map((c,i)=>`<span class="ch" aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
 
+  /* ---- 선언 문구: 영어가 나타났다가, 스크롤하면 같은 자리에서 한글로 바뀜 ---- */
+  const statement = document.querySelector('.statement');
+  if(statement && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    root.classList.add('swap');
+    new IntersectionObserver((entries, io)=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ statement.classList.add('is-in'); io.disconnect(); } });
+    }, {threshold:.2}).observe(statement);
+    let swapTick = false;
+    const swapUpdate = ()=>{
+      swapTick = false;
+      const r = statement.getBoundingClientRect();
+      const p = -r.top / Math.max(1, r.height - innerHeight); // 0: 섹션 시작 ~ 1: 섹션 끝
+      statement.classList.toggle('is-ko', p > .4);
+    };
+    addEventListener('scroll', ()=>{ if(!swapTick){ swapTick = true; requestAnimationFrame(swapUpdate); } }, {passive:true});
+    swapUpdate();
+  }
+
   /* ---- 햄버거 메뉴 ---- */
   const btn = document.querySelector('.menu-btn');
   const menu = document.getElementById('menu');
