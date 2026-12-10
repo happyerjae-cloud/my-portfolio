@@ -57,7 +57,7 @@
     root.style.setProperty('--title-big', big + 'px'); // 제목은 큰 크기로 그리고 scale()로 줄임 → 흐림 없음
     metrics = pins.map(sec=>{
       const title = sec.querySelector('.pin-title');
-      const small = parseFloat(getComputedStyle(title).getPropertyValue('--title-sm'));
+      const small = parseFloat(getComputedStyle(title).getPropertyValue('--title-sm')) || 60; // @property를 모르는 브라우저는 60px
       const h = title.offsetHeight; // 큰 크기 기준 높이
       return { sec, title, h,
         follow: [...sec.querySelectorAll('.pin-follow')], // 우측 콘텐츠와 함께 올라오다 멈추는 요소 (Who am I 프로필 사진)
