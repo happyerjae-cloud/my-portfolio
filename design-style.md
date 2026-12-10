@@ -32,13 +32,12 @@
 ## 글꼴
 | 용도 | 글꼴 | 굵기 |
 | --- | --- | --- |
-| 한글·본문·메뉴 설명·버튼·폼 | 에스코어드림 (`'Escoredream'`, 변수 `--f-body`) | 400, 500 (선언 문구 `.statement-text`만 600) |
+| 한글·본문·메뉴 설명·버튼·폼 | 에스코어드림 (`'Escoredream'`, 변수 `--f-body`) | 400, 500 |
 | 로고·인트로 큰 제목·섹션 제목(Who am I·Works·Notes·Contact)·메뉴 항목·푸터 로고·전체 작업물 페이지 제목 | Cormorant Garamond (`'Cormorant Garamond'`, 변수 `--f-title`) | 600 |
 
 ```css
 @font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff');font-weight:400;font-display:swap}
 @font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff');font-weight:500;font-display:swap}
-@font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff') format('woff');font-weight:600;font-display:swap}
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">  (index.html·projects.html head)
 ```
 - Cormorant Garamond는 600 굵기(정체·이탤릭)만 불러오므로 제목류는 `font-weight:600`으로 지정한다. 영문 전용 글꼴이라 한글은 에스코어드림으로 표시된다. 자간: 로고 0.01em · 섹션 제목·푸터 로고 0 · 메뉴 -0.005em · 인트로·목록 페이지 큰 제목 -0.015em/-0.01em.
@@ -50,10 +49,10 @@
 | 영역 | 레이아웃 |
 | --- | --- |
 | 헤더 | 왼쪽 로고, 오른쪽 햄버거 메뉴. 배경은 바로 아래 섹션의 배경색을 따라 바뀜(오프화이트↔연한 세이지, 0.3초 전환, 이미지 푸터 위에서는 투명 — `js/script.js` `headerBg()`). 메뉴가 열리면 같은 자리에 X 닫기 버튼(Esc로도 닫힘). **PC·태블릿·모바일 모두 햄버거** (닫힌 상태에 메뉴 항목 나열 안 함) |
-| 인트로 | 풀스크린. 왼쪽 아래 큰 `Portfolio`(Cormorant Garamond 600, 84~260px, 자간 -0.015em) → 소개 문장 `새로운 것을 배우고, 배운 것을 제 것으로 만들어가는 정재은 입니다.`(14~18px, PC 1200px 이상 18px · 화면이 좁아지면 자연스럽게 줄어듦, `정재은`만 포인트색), 오른쪽 위 `Designing ideas into / experiences.`(20~28px·500, 행간 1.4, experiences 포인트색) + `UI/UX · WEB · AI VISUAL`(13px), 오른쪽 아래 세로 SCROLL |
-| Who am I | **연한 세이지 배경** (보조 글자 `#46504b`, 프로필 사진 자리는 오프화이트). 좌측: 제목 + 프로필 사진(3:4, 최대 288px) / 우측 순서: About Me(이름 · 직무 → 핵심 문장 → 짧은 소개) · Skill & Tool(단색 아이콘 + 이름, 아래 줄에 할 수 있는 일 한 줄 설명) · Education · Experience |
-| Works | 오프화이트 배경. 좌측: 제목 고정 + `Selected Projects` / 우측: 프로젝트 세로 나열 (프로젝트명 → 16:9 이미지 → 2줄 설명 → 알약 태그 → `자세히 보기`). **메인은 최대 4개**(Supabase `projects` 테이블의 `is_featured`), 프로젝트를 누르면 `work.html`로 이동, 프로젝트 아래 `지난 프로젝트 더보기` → `projects.html` |
-| Notes | **연한 세이지 배경** (보조 글자 `#46504b`, 분류 알약은 오프화이트). 좌측: 제목 고정 + `Records & Thoughts` / 우측: 게시판 글 목록 (날짜 · 분류 알약 · 제목 · 한 줄 요약). 메인은 최대 5개. 데이터는 Supabase `notes` 테이블(`js/supabase.js`), 글을 누르면 `note.html`로 이동 |
+| 인트로 | 풀스크린. 왼쪽 아래 큰 `Portfolio`(Cormorant Garamond 600, 84~260px, 자간 -0.015em) → 소개 문장 `쌓아온 경험에 새로운 가능성을 더하는 정재은입니다.`(PC·태블릿 한 줄, 모바일 3줄 — `.br-m`)(14~18px, PC 1200px 이상 18px · 화면이 좁아지면 자연스럽게 줄어듦, `정재은`만 포인트색), 오른쪽 위 `Designing ideas into / experiences.`(20~28px·500, 행간 1.4, experiences 포인트색) + `GRAPHIC · UI/UX · WEB · AI CONTENT`(13px), 오른쪽 아래 세로 SCROLL |
+| Who am I | **연한 세이지 배경** (보조 글자 `#46504b`, 프로필 사진 자리는 오프화이트). 좌측: 제목 / 우측 순서: About Me(제목 아래 왼쪽 프로필 사진 3:4·최대 240px(태블릿 180px, 모바일은 사진 위·글 아래) + 오른쪽 이름 · 직무 → 핵심 문장 → 짧은 소개) · Experience · Skill & Tool(안내 문장 + 4개 카드: 번호 → 분야명(코모란트) → 한 줄 설명 → 구분선 → 도구 목록. PC는 1줄 넓게(세이지 `--accent`)·좁게(오프화이트), 2줄 좁게·넓게 / 태블릿 2열 같은 너비 / 모바일 1열). PC·태블릿은 About Me + Experience가 한 화면(`.about-screen`, 최소 높이 `100vh - --pin-top`)을 채우고, 다 들어오면 잠시 멈춤(`.stack` 안 `.hold-inner` sticky, 멈춤 길이 `--pause`=70vh) → Skill & Tool 화면(`.skill-screen`, 세이지 배경)이 아래에서 올라와 앞 화면을 덮는 화면 전환(앞 화면은 흐려지며 0.95배로 작아짐) → 잠시 멈췄다가 섹션과 함께 올라감. Skill 카드에 마우스를 올리면(모바일은 누르면) 배경이 딥 그린으로 진해지고 제목이 20px로 작아져 번호 옆으로 오며, 기본 설명 대신 구체적인 작업 목록(`.skill-detail`)이 보임 (Education은 주석 처리) |
+| Works | 오프화이트 배경. 좌측: 제목 고정 + `Selected Projects` + `지난 프로젝트 더보기`(모바일은 목록 아래) / 우측: 프로젝트 세로 나열 (프로젝트명 → 16:9 이미지 → 2줄 설명 → 알약 태그 → `자세히 보기`). **메인은 최대 4개**(Supabase `projects` 테이블의 `is_featured`), 프로젝트를 누르면 `work.html`로 이동, 프로젝트 아래 `지난 프로젝트 더보기` → `projects.html`. PC·태블릿은 Who am I와 같은 화면 전환: 작업물이 하나씩 멈췄다가(`--pause`) 다음 작업물이 아래에서 올라와 덮음(`#project-list.stack`, 각 작업물 `.hold-inner`) |
+| Notes | **연한 세이지 배경** (보조 글자 `#46504b`, 분류 알약은 오프화이트). 좌측: 제목 고정 + `Records & Thoughts` + `전체 글 보기`(모바일은 목록 아래) / 우측: 게시판 글 목록 (왼쪽 칸 날짜 + 그 아래 분류 알약 · 오른쪽 칸 제목 · 한 줄 요약, 모바일은 날짜·분류 한 줄). 메인은 최대 5개. 목록이 한 화면에 들어오도록 간격을 좁힘(글 위아래 20px). PC·태블릿은 Who am I·Works와 같은 방식으로 목록 전체가 올라오면 잠시 멈췄다가 올라감(`.stack` > `.notes-screen`). 데이터는 Supabase `notes` 테이블(`js/supabase.js`), 글을 누르면 `note.html`로 이동 |
 | 전체 작업물 (`projects.html`) | 큰 `Works` 제목 + 총 개수, 분야 필터(전체·UI/UX·WEB·BRANDING·AI VISUAL·3D), 3열(태블릿 2열·모바일 1열) 카드: 4:3 이미지 → 분야·연도 → 프로젝트명 → 2줄 설명. 처음 6개, `프로젝트 더 보기`로 6개씩 추가. 상세에서 돌아오면 필터·개수·스크롤 위치 복원 |
 | 전체 글 (`notes.html`) | 큰 `Notes` 제목 + 총 개수, 분류 필터, 1열 목록(날짜 · 분류 알약 · 제목 · 요약), 6개씩 `글 더 보기`, 아래 `메인으로 돌아가기` → `index.html#notes` |
 | 노트 상세 (`note.html`) | 오프화이트 배경, 가운데 1열(최대 800px): 분류 알약 · 날짜 → 제목 → 요약 → 본문(줄바꿈 유지) → `목록으로 돌아가기` 버튼 → `notes.html` |
@@ -61,8 +60,8 @@
 | 이미지 푸터 | 큰 배경 이미지(높이 70vh) + 아래쪽 어두운 그라데이션 위에 왼쪽 큰 로고 `jeongJAE`, 오른쪽 저작권 표기 |
 
 ### 섹션 제목 전환 (`.pin`)
-1. 섹션 시작 시 제목이 화면 왼쪽 가운데 높이에 크게 보인다.
-2. 스크롤하면 작아지면서 위로 올라가 왼쪽 위(`--pin-top`=110px)에 고정된다.
+1. 섹션이 아래에서 올라오는 동안 제목은 크게, 흐릿하게(블러 8px) 보이다가 점점 또렷해져 화면 왼쪽 가운데 높이에 자리 잡는다.
+2. 잠시 머문 뒤 스크롤하면 작아지면서 위로 올라가 왼쪽 위(`--pin-top`=110px)에 고정된다. 작아진 크기 58px(`--title-sm`, 모바일 정적 배치는 53px).
 3. 섹션이 끝날 때까지 고정, 끝나면 섹션과 함께 올라간다.
 - PC·태블릿(768px 이상) + 움직임 허용일 때만 `html.motion` 클래스로 동작한다.
 - 모바일·'동작 줄이기' 설정에서는 효과 없이 1열 정적 배치로 보여준다.

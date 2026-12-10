@@ -43,12 +43,16 @@
 
   /* ---- 섹션 제목: 크게 → 작아지며 고정 ---- */
   const pins = [...document.querySelectorAll('.pin')];
-  const HOLD = 0.5; // 화면 높이의 50% 만큼 제목이 크게 머문 뒤 작아짐 (CSS --hold와 같은 값)
+  const HOLD = 0.8; // 화면 높이의 80% 만큼 제목이 크게 머문 뒤 작아짐 (CSS --hold와 같은 값)
   let metrics = [];
 
   function measure(){
     const vh = innerHeight;
     const pinTop = parseFloat(getComputedStyle(root).getPropertyValue('--pin-top'));
+    // 잠시 멈춤 위치: 기본은 제목과 같은 높이, 내용이 화면보다 길면 아랫부분까지 다 보이는 위치
+    document.querySelectorAll('.hold-inner').forEach(el=>{
+      el.style.setProperty('--hold-top', Math.min(pinTop, vh - el.offsetHeight) + 'px');
+    });
     const big = Math.min(160, Math.max(80, innerWidth * 0.11));
     root.style.setProperty('--title-big', big + 'px'); // 제목은 큰 크기로 그리고 scale()로 줄임 → 흐림 없음
     metrics = pins.map(sec=>{
@@ -83,6 +87,20 @@
         el.style.transform = `translateY(${fy}px)`;
       });
       m.sec.style.setProperty('--p', p.toFixed(3));
+      // 아래에서 올라오는 동안 0 → 1: 섹션 윗변이 화면 맨 아래일 때 0, 맨 위(제목이 중앙에 자리 잡음)일 때 1
+      const q = Math.min(1, Math.max(0, 1 - top / innerHeight));
+      m.sec.style.setProperty('--q', q.toFixed(3));
+    });
+    // 화면 전환: 다음 화면이 올라오는 만큼 앞 화면이 흐려지며 살짝 작아짐 (Who am I: About → Skill, Works: 작업물 → 다음 작업물, Notes: 목록 한 화면)
+    document.querySelectorAll('.stack').forEach(st=>{
+      const screens = [...st.children].filter(el=>el.classList.contains('hold-inner'));
+      screens.slice(0, -1).forEach((front, i)=>{
+        const next = screens[i + 1];
+        const stop = parseFloat(next.style.getPropertyValue('--hold-top')) || 0;
+        const k = Math.min(1, Math.max(0, (next.getBoundingClientRect().top - stop) / (innerHeight - stop))); // 1: 아직 아래, 0: 다 덮음
+        front.style.opacity = (0.15 + 0.85 * k).toFixed(3);
+        front.style.transform = `scale(${(0.95 + 0.05 * k).toFixed(4)})`;
+      });
     });
   }
 
@@ -93,6 +111,8 @@
       sec.querySelector('.pin-title').style.transform='';
       sec.querySelectorAll('.pin-follow').forEach(el=>{ el.style.transform=''; delete el.dataset.fy; });
       sec.style.removeProperty('--p');
+      sec.style.removeProperty('--q');
+      sec.querySelectorAll('.hold-inner').forEach(el=>{ el.style.removeProperty('--hold-top'); el.style.opacity=''; el.style.transform=''; });
     });
   }
 
@@ -133,8 +153,8 @@
     const ul = document.getElementById('note-list');
     ul.innerHTML = list.slice(0, MAX_NOTES).map(n => `
       <li class="note"><a href="${escHTML(n.url || '#notes')}">
-        <span class="note-date">${escHTML(n.date)}</span>
-        <div><span class="note-cat">${escHTML(n.cat)}</span><h3>${escHTML(n.title)}</h3>${n.excerpt ? `<p>${escHTML(n.excerpt)}</p>` : ''}</div>
+        <div class="note-side"><span class="note-date">${escHTML(n.date)}</span><span class="note-cat">${escHTML(n.cat)}</span></div>
+        <div><h3>${escHTML(n.title)}</h3>${n.excerpt ? `<p>${escHTML(n.excerpt)}</p>` : ''}</div>
       </a></li>`).join('');
     document.getElementById('notes-empty').hidden = list.length > 0;
     if(root.classList.contains('motion')){ measure(); update(); }
@@ -169,7 +189,7 @@
     const url = `./work.html?id=${escHTML(p.id)}`;
     const desc = p.description || p.summary;
     return `
-      <article class="project">
+      <article class="project hold-inner">
         <h3><span class="no">${String(i + 1).padStart(2, '0')}</span>${escHTML(p.title)}</h3>
         <a href="${url}" class="p-img" aria-label="${escHTML(p.title)} 자세히 보기">${img}</a>
         ${desc ? `<p>${escHTML(desc)}</p>` : ''}

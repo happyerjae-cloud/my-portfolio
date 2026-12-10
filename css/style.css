@@ -1,7 +1,6 @@
 /* ---------- fonts (기획서 2쪽) ---------- */
 @font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff');font-weight:400;font-display:swap}
 @font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff');font-weight:500;font-display:swap}
-@font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff') format('woff');font-weight:600;font-display:swap}
 /* 타이틀: Cormorant Garamond 600 — Google Fonts <link>로 불러옴 (index.html head) */
 
 :root{
@@ -23,7 +22,8 @@
   --content:1280px;
   --header:70px;
   --pin-top:110px;
-  --hold:50vh;          /* 제목이 크게 머무는 스크롤 길이 (JS의 HOLD와 같은 값) */
+  --pause:70vh;         /* Who am I 내용이 화면에서 멈춰 있는 스크롤 길이 */
+  --hold:80vh;          /* 제목이 크게 머무는 스크롤 길이 (JS의 HOLD와 같은 값) */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .intro-title h1 .ch{display:inline-block}
 .intro-title .lead{position:relative;top:calc(var(--sp2) * -1);margin-top:var(--sp2);font-size:clamp(14px,calc(12px + .5vw),18px)}
 .intro-title .lead em{font-style:normal;color:var(--primary)}
+.br-m{display:none} /* 모바일에서만 줄바꿈 (PC·태블릿은 한 줄) */
 .scroll-cue{position:absolute;right:var(--sp4);bottom:var(--sp8);display:flex;flex-direction:column;align-items:center;gap:var(--sp1);font-size:11px;letter-spacing:.2em;color:var(--ink-soft)}
 .scroll-cue .bar{width:1px;height:70px;background:var(--line);position:relative;overflow:hidden}
 .scroll-cue .bar::after{content:"";position:absolute;left:0;top:0;width:1px;height:30px;background:var(--primary);animation:cue 2s ease-in-out infinite}
@@ -114,7 +115,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .statement-title{font-family:var(--f-title);font-weight:600;font-size:clamp(44px,6vw,96px);line-height:1.05;letter-spacing:-.01em}
 .statement-title span,.statement-text span{display:block;white-space:nowrap}
 .statement-title .line-2{padding-left:8vw;color:var(--primary)}
-.statement-text{margin-top:var(--sp4);font-size:clamp(29px,calc(17px + 2.16vw),53px);font-weight:600;line-height:1.4}
+.statement-text{margin-top:var(--sp4);font-size:clamp(29px,calc(17px + 2.16vw),53px);font-weight:500;line-height:1.4}
 .statement-text .line-2{padding-left:8vw}
 .statement-text em{font-style:normal;color:var(--primary)}
 
@@ -138,13 +139,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pin{position:relative;padding:var(--sp10) 0}
 .pin-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--sp4)}
 .pin-aside{align-self:start}
-.pin-title{font-family:var(--f-title);font-weight:600;--title-sm:48px;font-size:var(--title-sm);line-height:1.1;letter-spacing:0;transform-origin:left top;white-space:nowrap}
+.pin-title{font-family:var(--f-title);font-weight:600;--title-sm:58px;font-size:var(--title-sm);line-height:1.1;letter-spacing:0;transform-origin:left top;white-space:nowrap}
 .pin-spacer{display:none}
 .motion .pin{padding-top:var(--pin-top)}
 .motion .pin-aside{position:sticky;top:var(--pin-top)}
 /* 선명도: 큰 크기(--title-big, JS가 화면 폭에 맞춰 지정)로 그린 뒤 scale()로 줄임 → 확대로 인한 흐림 없음
-   음수 margin-bottom으로 레이아웃 높이는 작은 제목(40px) 기준 유지 */
-.motion .pin-title{font-size:var(--title-big,var(--title-sm));margin-bottom:calc((var(--title-sm) - var(--title-big,var(--title-sm))) * 1.1);will-change:transform}
+   음수 margin-bottom으로 레이아웃 높이는 작은 제목(--title-sm) 기준 유지
+   흐림 → 또렷: 아래에서 올라오는 동안 블러 8px → 0(--q, JS가 지정), 화면 중앙에 크게 자리 잡을 때 또렷해진 뒤 작아짐 */
+.motion .pin-title{font-size:var(--title-big,var(--title-sm));margin-bottom:calc((var(--title-sm) - var(--title-big,var(--title-sm))) * 1.1);filter:blur(calc((1 - var(--q,1)) * 8px));will-change:transform,filter}
 .motion .pin-spacer{display:block;height:calc(100vh + var(--hold) - var(--pin-top) - 40px)}
 .motion .pin-fade{opacity:var(--p,0)}
 .motion .pin-follow{will-change:transform} /* 우측 콘텐츠와 함께 올라오다 멈춤 (위치는 JS가 지정) */
@@ -156,27 +158,72 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #notes .note-cat{background:var(--bg)}
 
 /* ---------- Who am I ---------- */
-.profile-img{margin-top:var(--sp3);width:min(90%,288px);aspect-ratio:3/4;max-height:calc((100vh - var(--pin-top) - 140px) * .9);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+/* About Me: 왼쪽 프로필 사진 + 오른쪽 소개 글 */
+.about-row{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:var(--sp4);align-items:start}
+.profile-img{width:100%;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;background:var(--surface)}
 .profile-img img{display:block;width:100%;height:100%;object-fit:cover}
 .block+.block{margin-top:var(--sp6)}
-.block h3{font-size:18px;font-weight:500;margin-bottom:var(--sp2)}
+.skill-screen{margin-top:var(--sp6)}
+/* 화면 전환 (PC·태블릿 + 움직임 허용) — 두 화면 모두 sticky로 같은 높이에 고정
+   1) About Me + Experience가 다 들어오면 멈춤 (--pause만큼)
+   2) Skill & Tool 화면이 아래에서 올라와 앞 화면을 덮음 (앞 화면은 JS가 흐려지며 살짝 작아지게 함)
+   3) Skill & Tool이 멈춤 (--pause만큼) → 섹션과 함께 올라감
+   Works 작업물 목록(#project-list.stack)도 같은 방식: 작업물 하나씩 멈춤 → 다음 작업물이 올라와 덮음
+   고정 위치 --hold-top은 JS가 지정 (기본 --pin-top, 화면보다 길면 아랫부분까지 보이도록 위로 당김) */
+.motion .stack{padding-bottom:var(--pause)}
+.motion .stack:empty{padding-bottom:0} /* 작업물이 없을 때 빈 여백 없음 */
+.motion .hold-inner{position:sticky;top:var(--hold-top,var(--pin-top))}
+.motion .stack>.hold-inner{min-height:calc(100vh - var(--pin-top));transform-origin:center top;will-change:opacity,transform}
+.motion .stack>.hold-inner+.hold-inner{margin-top:var(--pause)}
+/* 덮는 화면은 섹션 배경색으로 칠해 앞 화면을 가림 (Who am I 연한 세이지 / Works 오프화이트) */
+.motion #about .stack>.hold-inner+.hold-inner{background:var(--surface)}
+.motion #works .stack>.hold-inner+.hold-inner{background:var(--bg)}
+.motion .stack>.notes-screen{min-height:0} /* Notes는 목록 높이 그대로 (한 화면 안에서 멈춤) */
+/* PC·태블릿: About Me + Experience가 한 화면을 채우고, Skill & Tool은 스크롤하면 나타남 */
+@media (min-width:768px){.about-screen{min-height:calc(100vh - var(--pin-top))}}
+.block h3{font-size:28px;font-weight:500;margin-bottom:var(--sp2)}
 .block p,.block li{font-size:15px;color:var(--ink-soft)}
-.block .about-name{font-size:16px;color:var(--ink)}
+.block .about-name{font-size:24px;color:var(--ink)}
 .about-name b{font-weight:500}
-.block .about-key{margin-top:var(--sp1);font-size:clamp(18px,calc(14px + .5vw),20px);font-weight:500;line-height:1.5;color:var(--ink)}
-.about-key+p{margin-top:var(--sp2)}
+.about-role{display:block;margin-top:0;line-height:1.4;font-size:13px;letter-spacing:.04em;color:var(--ink-soft)} /* 이름 아랫줄 분야 */
+.block .about-key{margin-top:var(--sp2);font-size:clamp(18px,calc(14px + .5vw),20px);font-weight:500;line-height:1.5;color:var(--ink)}
+.about-key+p{margin-top:var(--sp1)}
 .timeline{list-style:none}
 .timeline li{display:grid;grid-template-columns:130px 1fr;gap:var(--sp2);padding:var(--sp1) 0;border-bottom:1px solid var(--line)}
 .timeline li:last-child{border-bottom:0}
 .timeline .yr{font-weight:500;color:var(--ink)}
 .timeline b{font-weight:500;color:var(--ink)}
 
-.tools{list-style:none}
-.tool{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:0 var(--sp2);padding:var(--sp2) 0}
-.tool-ico{width:30px;height:30px;border-radius:var(--r-sm);background:var(--ink);color:var(--bg);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
-.tool-nm{font-size:15px;color:var(--ink)!important}
-.tool-desc{grid-column:2;grid-row:2;margin-top:var(--sp1);font-size:14px;color:var(--ink-soft)}
-.tool+.tool{border-top:1px solid var(--line)}
+/* Skill & Tool: 4개 카드 — 1줄 넓게·좁게, 2줄 좁게·넓게 (넓은 카드는 세이지, 좁은 카드는 오프화이트) */
+.block .skill-lead{margin-top:calc(var(--sp1) * -1);margin-bottom:var(--sp3)}
+.skills{list-style:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sp2)}
+.skill{grid-column:span 5;padding:var(--sp3);border-radius:var(--r);background:var(--bg)}
+.skill-wide{grid-column:span 7;background:var(--accent)}
+.skill-no{display:block;font-size:12px;letter-spacing:.06em;color:var(--ink-soft)}
+.skill-nm{margin-top:var(--sp1);font-family:var(--f-title);font-size:32px;font-weight:600;line-height:1.2;color:var(--ink)}
+.block .skill-desc{margin-top:6px;padding-bottom:var(--sp2);border-bottom:1px solid var(--line);font-size:14px}
+.block .skill-wide .skill-desc{border-bottom-color:rgba(31,38,35,.2)} /* 세이지 카드 위 구분선 */
+.block .skill-tools{margin-top:var(--sp2);font-size:15px;color:var(--ink)}
+/* 카드 호버(모바일은 누르면 :focus): 배경이 딥 그린으로 진해지고, 제목이 작아지며 기본 설명(.skill-front) 대신 구체적인 작업(.skill-detail)이 보임
+   두 내용을 같은 칸에 겹쳐 두어 바뀌어도 카드 높이가 그대로 */
+.skill{transition:background .35s ease;outline:none}
+.skill-no,.skill-nm{transition:color .35s ease,font-size .35s ease}
+.skill{display:grid;grid-template-columns:auto 1fr;column-gap:var(--sp1);align-items:baseline;align-content:start}
+.skill>*{grid-column:1/-1} /* 기본: 번호 → 제목 → 내용 위아래로 */
+.skill-body{display:grid}
+.skill-body>*{grid-area:1/1;transition:opacity .35s ease,visibility .35s}
+.skill-detail{list-style:none;margin-top:var(--sp1);opacity:0;visibility:hidden}
+.block .skill-detail li{font-size:15px;line-height:1.6;color:var(--bg);padding-left:var(--sp2);position:relative}
+.block .skill-detail li::before{content:'';position:absolute;left:0;top:.8em;width:8px;height:1px;background:var(--accent)}
+.skill:is(:hover,:focus),.skill-wide:is(:hover,:focus){background:var(--primary)}
+.skill:is(:hover,:focus) .skill-no{color:var(--accent)}
+.skill:is(:hover,:focus) .skill-nm{font-size:20px;color:var(--bg);margin-top:0}
+.skill:is(:hover,:focus) .skill-no{grid-column:1} /* 호버: 번호 옆에 제목 */
+.skill:is(:hover,:focus) .skill-nm{grid-column:2}
+.skill:is(:hover,:focus) .skill-front{opacity:0;visibility:hidden}
+.skill:is(:hover,:focus) .skill-detail{opacity:1;visibility:visible}
+.skill:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--primary)}
+@media (prefers-reduced-motion:reduce){.skill,.skill-no,.skill-nm,.skill-body>*{transition:none}}
 
 /* ---------- Works ---------- */
 .works-meta{margin-top:var(--sp1);font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
@@ -194,22 +241,36 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .more-link span{color:var(--primary)}
 .more-link .chev{display:inline-flex;vertical-align:middle;margin-left:2px}
 .more-link:hover{color:var(--primary)}
+/* 지난 프로젝트 더보기 · 전체 글 보기: PC·태블릿은 왼쪽 제목 아래, 모바일은 목록 아래 */
+.aside-more{margin-top:var(--sp3)}
+@media (min-width:768px){.works-more,.notes-more{display:none}}
+@media (max-width:767px){
+  .aside-more{display:none}
+  /* 모바일: 목록 아래 링크를 버튼 형식으로 (버튼 규칙: 높이 50px · 모서리 8px · 딥 그린 배경 + 오프화이트 글자 · 가로 전체) */
+  .pin-body .works-more,.pin-body .notes-more{margin-top:var(--sp4)}
+  .works-more .more-link,.notes-more .more-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;padding:0 var(--sp3);border:0;border-radius:var(--r);background:var(--primary);color:var(--bg);font-size:15px}
+  .works-more .more-link:hover,.notes-more .more-link:hover{background:#244a40;color:var(--bg)}
+  .works-more .more-link span{color:inherit}
+  .works-more .more-link .chev{transform:rotate(-90deg)} /* 아래 화살표 → 오른쪽 화살표 */
+}
 .works-empty{padding:var(--sp6) 0;text-align:center;color:var(--ink-soft)}
 .works-empty[hidden]{display:none}
 .works-more{margin-top:var(--sp8);text-align:center}
 
 /* ---------- Notes ---------- */
 .notes-meta{margin-top:var(--sp1);font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
-.notes-intro{font-size:15px;color:var(--ink-soft);margin-bottom:var(--sp3)}
+.notes-intro{font-size:15px;color:var(--ink-soft);margin-bottom:var(--sp2)}
 .note-list{list-style:none;border-top:1px solid var(--ink)}
-.note a{display:grid;grid-template-columns:110px 1fr;gap:var(--sp3);align-items:start;padding:var(--sp3) 0;border-bottom:1px solid var(--line)}
+.note a{display:grid;grid-template-columns:110px 1fr;gap:var(--sp3);align-items:start;padding:var(--sp2) 0;border-bottom:1px solid var(--line)}
+/* 날짜 아래 분류 (목록이 한 화면에 들어오도록 분류를 왼쪽 칸으로) */
+.note-side{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .note-date{font-size:14px;font-weight:500;color:var(--ink-soft);padding-top:3px}
-.note-cat{display:inline-block;font-size:12px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--surface);margin-bottom:var(--sp1)}
+.note-cat{display:inline-block;font-size:12px;font-weight:500;line-height:1.5;padding:2px 10px;border-radius:999px;background:var(--surface)}
 .note h3{font-size:18px;font-weight:500;line-height:1.5}
 .note p{margin-top:6px;font-size:14px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .note a:hover h3{color:var(--primary)}
 .notes-empty{padding:var(--sp6) 0;text-align:center;color:var(--ink-soft);border-bottom:1px solid var(--line)}
-.notes-more{margin-top:var(--sp6);text-align:center}
+.notes-more{margin-top:var(--sp3);text-align:center}
 
 /* ---------- Contact ---------- */
 .contact-note{font-size:15px;color:var(--ink-soft);margin-bottom:var(--sp4)}
@@ -253,6 +314,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .intro-desc,.scroll-cue{right:var(--sp3)}
   .intro-title{left:var(--sp3);right:var(--sp3)}
   .pin-grid{grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--sp3)}
+  .skill,.skill-wide{grid-column:span 6;padding:var(--sp2)} /* 태블릿: 카드 2열 같은 너비 */
+  .skill-nm{font-size:28px}
+  .about-row{grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:var(--sp3)}
 }
 
 /* ---------- mobile ---------- */
@@ -266,15 +330,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .statement-text span{white-space:normal;word-break:keep-all}
   .swap .statement{height:200vh}
   .intro-desc{right:var(--sp2);top:calc(var(--header) + var(--sp4))}
-  .intro-title{left:var(--sp2);right:var(--sp2);bottom:150px}
+  .intro-title{left:var(--sp2);right:var(--sp2);bottom:100px}
+  .br-m{display:inline}
   .scroll-cue{right:var(--sp2);bottom:var(--sp3)}
   .scroll-cue .bar{height:40px}
   .pin{padding:var(--sp8) 0}
   .pin-grid{grid-template-columns:1fr;gap:var(--sp4)}
-  .pin-title{font-size:44px}
-  .profile-img{max-height:none;width:90%;max-width:324px;margin-left:auto;margin-right:auto} /* 모바일: 프로필 사진 가운데 정렬 */
+  .pin-title{font-size:53px}
+  .about-row{grid-template-columns:1fr;gap:var(--sp3)} /* 모바일: 사진 위, 소개 글 아래 */
+  .profile-img{max-width:240px}
   .timeline li{grid-template-columns:1fr;gap:0}
-  .tool{gap:0 var(--sp1)}
+  .skills{grid-template-columns:1fr;gap:var(--sp1)}
+  .skill,.skill-wide{grid-column:auto;padding:var(--sp2)}
+  .skill-nm{font-size:28px}
   .form-row{grid-template-columns:1fr;gap:6px}
   .form-row label{padding-top:0}
   .agree{margin-left:0}
@@ -283,6 +351,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .contact-alt{text-align:left}
   .form-status{text-align:left}
   .note a{grid-template-columns:1fr;gap:6px var(--sp2)}
-  .note-date{grid-column:1/-1;padding-top:0;font-size:13px}
+  .note-side{flex-direction:row;align-items:center;gap:var(--sp1)}
+  .note-date{padding-top:0;font-size:13px}
   .site-footer{height:50vh;min-height:320px}
 }
