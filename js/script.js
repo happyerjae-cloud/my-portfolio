@@ -8,7 +8,7 @@
 
   /* ---- 선언 문구: 영어가 나타났다가, 스크롤하면 같은 자리에서 한글로 바뀜 ---- */
   const statement = document.querySelector('.statement');
-  if(statement && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(statement && 'IntersectionObserver' in window){ // 동작 줄이기 설정이면 CSS에서 움직임 없이 바로 바뀜
     root.classList.add('swap');
     new IntersectionObserver((entries, io)=>{
       entries.forEach(e=>{ if(e.isIntersecting){ statement.classList.add('is-in'); io.disconnect(); } });
@@ -208,21 +208,75 @@
     input.setAttribute('aria-invalid', msg ? 'true' : 'false');
     return !msg;
   }
-  form.addEventListener('submit', e=>{
+  const WEB3FORMS_KEY = '12c2e6ce-28d4-4c8c-93e5-bc0044169137';
+  const MSG_MAX = 1000;
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const msgCount = f('msg-count');
+  function showStatus(text, isError){
+    status.textContent = text;
+    status.classList.toggle('is-error', !!isError);
+  }
+  function updateCount(){
+    const msg = f('f-msg');
+    if(msg.value.length > MSG_MAX) msg.value = msg.value.slice(0, MSG_MAX);
+    msgCount.textContent = `${msg.value.length} / ${MSG_MAX}자`;
+  }
+  f('f-msg').addEventListener('input', updateCount);
+  updateCount();
+
+  let sending = false;
+  form.addEventListener('submit', async e=>{
     e.preventDefault();
+    if(sending) return;
+    // 자동 전송 프로그램이 숨은 체크박스를 체크했으면 보내지 않음
+    if(form.elements.botcheck.checked) return;
+
     const name = f('f-name'), email = f('f-email'), msg = f('f-msg'), agree = f('f-agree');
-    const ok = [
+    const checks = [
       setErr(name, 'e-name', name.value.trim() ? '' : '성함을 입력해주세요.'),
       setErr(email, 'e-email', !email.value.trim() ? '답변 받으실 이메일을 입력해주세요.'
         : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? '' : '이메일 형식을 확인해주세요.'),
       setErr(msg, 'e-msg', msg.value.trim() ? '' : '문의내용을 입력해주세요.'),
       setErr(agree, 'e-agree', agree.checked ? '' : '개인정보 수집에 동의해주세요.')
-    ].every(Boolean);
-    if(!ok){ form.querySelector('[aria-invalid="true"]').focus(); status.textContent=''; return; }
+    ];
+    if(!checks.every(Boolean)){
+      const reasons = ['e-name','e-email','e-msg','e-agree'].map(id=>f(id).textContent).filter(Boolean);
+      showStatus(`보내지 못했습니다: ${reasons.join(' ')}`, true);
+      form.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
 
-    const subject = `[포트폴리오 문의] ${name.value.trim()}`;
-    const body = `성함: ${name.value.trim()}\n회신 이메일: ${email.value.trim()}\n\n${msg.value.trim()}`;
-    location.href = `mailto:raspberry8437@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    status.textContent = '메일 앱이 열렸습니다. 메일 앱에서 보내기를 눌러주세요.';
+    sending = true;
+    const btnText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = '보내는 중...';
+    showStatus('', false);
+    try{
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `포트폴리오 문의 — ${name.value.trim()}`,
+          name: name.value.trim(),
+          email: email.value.trim(),
+          message: msg.value.trim()
+        })
+      });
+      const result = await res.json();
+      if(result.success === true){
+        form.reset();
+        updateCount();
+        showStatus('메시지를 보냈습니다. 확인 후 답장드릴게요', false);
+      }else{
+        showStatus(`보내지 못했습니다: ${result.message || '알 수 없는 오류가 발생했습니다.'}`, true);
+      }
+    }catch(err){
+      showStatus('보내지 못했습니다: 네트워크 연결을 확인한 뒤 다시 시도해주세요.', true);
+    }finally{
+      sending = false;
+      submitBtn.disabled = false;
+      submitBtn.textContent = btnText;
+    }
   });
 })();

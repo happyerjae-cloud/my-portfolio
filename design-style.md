@@ -32,12 +32,13 @@
 ## 글꼴
 | 용도 | 글꼴 | 굵기 |
 | --- | --- | --- |
-| 한글·본문·메뉴 설명·버튼·폼 | 에스코어드림 (`'Escoredream'`, 변수 `--f-body`) | 400, 500 |
+| 한글·본문·메뉴 설명·버튼·폼 | 에스코어드림 (`'Escoredream'`, 변수 `--f-body`) | 400, 500 (선언 문구 `.statement-text`만 600) |
 | 로고·인트로 큰 제목·섹션 제목(Who am I·Works·Notes·Contact)·메뉴 항목·푸터 로고·전체 작업물 페이지 제목 | Cormorant Garamond (`'Cormorant Garamond'`, 변수 `--f-title`) | 600 |
 
 ```css
 @font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff');font-weight:400;font-display:swap}
 @font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:'Escoredream';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff') format('woff');font-weight:600;font-display:swap}
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">  (index.html·projects.html head)
 ```
 - Cormorant Garamond는 600 굵기(정체·이탤릭)만 불러오므로 제목류는 `font-weight:600`으로 지정한다. 영문 전용 글꼴이라 한글은 에스코어드림으로 표시된다. 자간: 로고 0.01em · 섹션 제목·푸터 로고 0 · 메뉴 -0.005em · 인트로·목록 페이지 큰 제목 -0.015em/-0.01em.
@@ -56,7 +57,7 @@
 | 전체 작업물 (`projects.html`) | 큰 `Works` 제목 + 총 개수, 분야 필터(전체·UI/UX·WEB·BRANDING·AI VISUAL·3D), 3열(태블릿 2열·모바일 1열) 카드: 4:3 이미지 → 분야·연도 → 프로젝트명 → 2줄 설명. 처음 6개, `프로젝트 더 보기`로 6개씩 추가. 상세에서 돌아오면 필터·개수·스크롤 위치 복원 |
 | 전체 글 (`notes.html`) | 큰 `Notes` 제목 + 총 개수, 분류 필터, 1열 목록(날짜 · 분류 알약 · 제목 · 요약), 6개씩 `글 더 보기`, 아래 `메인으로 돌아가기` → `index.html#notes` |
 | 노트 상세 (`note.html`) | 오프화이트 배경, 가운데 1열(최대 800px): 분류 알약 · 날짜 → 제목 → 요약 → 본문(줄바꿈 유지) → `목록으로 돌아가기` 버튼 → `notes.html` |
-| Contact | 오프화이트 배경. 좌측: 제목 고정 / 우측: 폼 — 성함(필수), 이메일(필수), 문의내용(필수), 개인정보 동의(필수), `메일보내기`. 수신 주소 `raspberry8437@gmail.com` |
+| Contact | 오프화이트 배경. 좌측: 제목 고정 / 우측: 폼 — 성함(필수), 이메일(필수), 문의내용(필수), 개인정보 동의(필수), `메일보내기`. 수신 주소 `happyer.jae@gmail.com` (Web3Forms로 바로 전송, 문의내용 1000자 제한·글자 수 표시, 숨은 `botcheck` 체크박스로 자동 전송 차단) |
 | 이미지 푸터 | 큰 배경 이미지(높이 70vh) + 아래쪽 어두운 그라데이션 위에 왼쪽 큰 로고 `jeongJAE`, 오른쪽 저작권 표기 |
 
 ### 섹션 제목 전환 (`.pin`)

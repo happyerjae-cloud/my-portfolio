@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/style.css">
-<link rel="stylesheet" href="./css/cursor.css">
+<link rel="stylesheet" href="./css/style.css?v=20261208">
+<link rel="stylesheet" href="./css/cursor.css?v=20261208">
 </head>
 <body>
 
@@ -38,7 +38,7 @@
       <li><a href="#contact">Contact <small>문의</small></a></li>
     </ul>
   </div>
-  <div class="menu-foot"><div class="shell">raspberry8437@gmail.com</div></div>
+  <div class="menu-foot"><div class="shell">happyer.jae@gmail.com</div></div>
 </nav>
 
 <main>
@@ -199,18 +199,20 @@
         </div>
         <div class="form-row">
           <label for="f-msg">문의내용 <span class="req" aria-hidden="true">*</span></label>
-          <div><textarea id="f-msg" name="message" required aria-describedby="e-msg"></textarea><span class="err" id="e-msg" aria-live="polite"></span></div>
+          <div><textarea id="f-msg" name="message" required maxlength="1000" aria-describedby="msg-count e-msg"></textarea><span class="char-count" id="msg-count" aria-live="polite">0 / 1000자</span><span class="err" id="e-msg" aria-live="polite"></span></div>
         </div>
         <div class="agree">
           <label><input type="checkbox" id="f-agree" aria-describedby="e-agree"> 문의 회신을 위한 개인정보(성함·이메일) 수집에 동의합니다.</label>
           <span class="err" id="e-agree" aria-live="polite"></span>
         </div>
+        <!-- 자동 전송 프로그램 차단용: 사람에게는 보이지 않음 -->
+        <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-actions">
-          <span class="form-status" id="form-status" aria-live="polite"></span>
           <button type="submit" class="btn">메일보내기</button>
         </div>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
       </form>
-      <p class="contact-alt">메일 앱이 열리지 않으면 <a href="mailto:raspberry8437@gmail.com">raspberry8437@gmail.com</a> 으로 직접 보내주세요.</p>
+      <p class="contact-alt">메일이 보내지지 않으면 <a href="mailto:happyer.jae@gmail.com">happyer.jae@gmail.com</a> 으로 직접 보내주세요.</p>
     </div>
   </div>
 </section>
@@ -229,9 +231,9 @@
   </div>
 </footer>
 
-<script src="./js/supabase.js"></script>
-<script src="./js/script.js"></script>
+<script src="./js/supabase.js?v=20261208"></script>
+<script src="./js/script.js?v=20261208"></script>
 
-<script src="./js/cursor.js"></script>
+<script src="./js/cursor.js?v=20261208"></script>
 </body>
 </html>
