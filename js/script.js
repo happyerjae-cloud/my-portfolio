@@ -210,6 +210,9 @@
       document.getElementById('project-list').innerHTML = rows.map(projectHTML).join('');
       empty.textContent = '작업물을 준비하고 있습니다.';
       empty.hidden = rows.length > 0;
+      // 지난 프로젝트 더보기를 마지막 작업물 화면 안으로 → 마지막 작업물이 멈춰 있는 동안 함께 보임
+      const last = document.querySelector('#project-list .project:last-child');
+      if(last) last.appendChild(document.querySelector('.works-more'));
     }catch(err){
       console.error('Works 불러오기 실패:', err);
       empty.textContent = '작업물을 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
@@ -220,17 +223,21 @@
   loadProjects();
 
   /* ---- Skill & Tool 카드: 호버(모바일은 누름)해도 박스 크기 그대로 ----
-     내용이 바뀌면 제목 줄이 합쳐져 짧아지므로, 바뀌기 직전 높이로 고정했다가 원래대로 돌아갈 때 풂
-     (마우스: 올림 → 나감 / 모바일 누름·키보드: 포커스 → 포커스 해제) */
-  document.querySelectorAll('.skill').forEach(card=>{
-    const lock = ()=>{ if(!card.style.height) card.style.height = card.offsetHeight + 'px'; };
-    const unlock = ()=>{ if(!card.matches(':hover') && document.activeElement !== card) card.style.height = ''; };
-    card.addEventListener('pointerenter', lock);
-    card.addEventListener('pointerdown', lock);
-    card.addEventListener('focus', lock);
-    card.addEventListener('pointerleave', ()=>requestAnimationFrame(unlock));
-    card.addEventListener('blur', ()=>requestAnimationFrame(unlock));
-  });
+     내용이 바뀌면 제목 줄이 합쳐져 짧아지므로, 평소 상태의 높이를 재서 최소 높이로 고정
+     (호버 중에 재면 이미 줄어든 높이가 잡히므로, 잴 때는 호버 모양을 잠시 끔) */
+  const skillCards = [...document.querySelectorAll('.skill')];
+  function lockSkillHeights(){
+    const skills = document.querySelector('.skills');
+    if(!skills) return;
+    skills.classList.add('measuring');
+    skillCards.forEach(c=>{ c.style.minHeight = ''; });
+    const hs = skillCards.map(c=>c.offsetHeight);
+    skillCards.forEach((c, i)=>{ c.style.minHeight = hs[i] + 'px'; });
+    skills.classList.remove('measuring');
+  }
+  lockSkillHeights();
+  addEventListener('resize', lockSkillHeights);
+  document.fonts && document.fonts.ready.then(lockSkillHeights);
 
   /* ---- 문의 폼 ---- */
   const form = document.getElementById('contact-form');
