@@ -1,6 +1,10 @@
 (function(){
   const root = document.documentElement;
-  const motionMQ = matchMedia('(min-width:768px) and (prefers-reduced-motion: no-preference)');
+  // 섹션 제목 연출(.motion): 움직임을 허용하면 모든 화면 (모바일·아이패드 세로는 한 줄 배치 + 위쪽에 제목 고정)
+  const motionMQ = matchMedia('(prefers-reduced-motion: no-preference)');
+  // 멈춤·화면 전환 연출(.stacks): PC·태블릿 가로만 (모바일·아이패드 세로처럼 좁은 화면은 없음)
+  const wideMQ = matchMedia('(min-width:768px)');
+  const tabletPortraitMQ = matchMedia('(min-width:768px) and (max-width:1023px) and (orientation:portrait)');
 
   /* ---- 인트로 글자 나누기 ---- */
   const h1 = document.querySelector('.intro-title h1');
@@ -43,7 +47,6 @@
 
   /* ---- 섹션 제목: 크게 → 작아지며 고정 ---- */
   const pins = [...document.querySelectorAll('.pin')];
-  const HOLD = 0.8; // 화면 높이의 80% 만큼 제목이 크게 머문 뒤 작아짐 (CSS --hold와 같은 값)
   let metrics = [];
 
   function measure(){
@@ -63,7 +66,7 @@
         follow: [...sec.querySelectorAll('.pin-follow')], // 우측 콘텐츠와 함께 올라오다 멈추는 요소 (Who am I 프로필 사진)
         firstBlock: sec.querySelector('.pin-body .block'), // 기준: 우측 첫 번째 콘텐츠 블록
         S: small / big, // 다 줄어들었을 때의 배율 (1보다 작음)
-        hold: vh * HOLD,
+        hold: vh * parseFloat(getComputedStyle(root).getPropertyValue('--hold')) / 100, // CSS --hold(vh)만큼 제목이 크게 머문 뒤 작아짐 (모바일은 더 짧게)
         dist: vh - pinTop - 40,
         startY: vh/2 - pinTop - h/2 };
     });
@@ -92,7 +95,7 @@
       m.sec.style.setProperty('--q', q.toFixed(3));
     });
     // 화면 전환: 다음 화면이 올라오는 만큼 앞 화면이 흐려지며 살짝 작아짐 (Who am I: About → Skill, Works: 작업물 → 다음 작업물, Notes: 목록 한 화면)
-    document.querySelectorAll('.stack').forEach(st=>{
+    if(root.classList.contains('stacks')) document.querySelectorAll('.stack').forEach(st=>{
       const screens = [...st.children].filter(el=>el.classList.contains('hold-inner'));
       screens.slice(0, -1).forEach((front, i)=>{
         const next = screens[i + 1];
@@ -106,6 +109,8 @@
 
   function applyMode(){
     root.classList.toggle('motion', motionMQ.matches);
+    root.classList.toggle('stacks', motionMQ.matches && wideMQ.matches && !tabletPortraitMQ.matches);
+    if(!root.classList.contains('stacks')) document.querySelectorAll('.hold-inner').forEach(el=>{ el.style.removeProperty('--hold-top'); el.style.opacity=''; el.style.transform=''; });
     if(motionMQ.matches){ measure(); update(); }
     else pins.forEach(sec=>{
       sec.querySelector('.pin-title').style.transform='';
@@ -141,6 +146,8 @@
   }, {passive:true});
   addEventListener('resize', ()=>{ if(root.classList.contains('motion')){ measure(); update(); } headerBg(); });
   motionMQ.addEventListener('change', applyMode);
+  tabletPortraitMQ.addEventListener('change', applyMode);
+  wideMQ.addEventListener('change', applyMode);
   document.fonts && document.fonts.ready.then(()=>{ if(root.classList.contains('motion')){ measure(); update(); } });
   applyMode();
 

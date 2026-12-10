@@ -23,7 +23,7 @@
   --header:70px;
   --pin-top:110px;
   --pause:70vh;         /* Who am I 내용이 화면에서 멈춰 있는 스크롤 길이 */
-  --hold:80vh;          /* 제목이 크게 머무는 스크롤 길이 (JS의 HOLD와 같은 값) */
+  --hold:80vh;          /* 제목이 크게 머무는 스크롤 길이 (JS가 읽음, 모바일은 40vh) */
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
@@ -166,7 +166,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .profile-img img{display:block;width:100%;height:100%;object-fit:cover}
 .block+.block{margin-top:var(--sp6)}
 .skill-screen{margin-top:var(--sp6)}
-/* 화면 전환 (PC·태블릿 + 움직임 허용) — 두 화면 모두 sticky로 같은 높이에 고정
+/* 화면 전환 (PC·태블릿 가로 + 움직임 허용, JS가 .stacks를 붙임) — 두 화면 모두 sticky로 같은 높이에 고정
    1) About Me + Experience가 다 들어오면 멈춤 (--pause만큼)
    2) Skill & Tool 화면이 아래에서 올라와 앞 화면을 덮음 (앞 화면은 JS가 흐려지며 살짝 작아지게 함)
    3) Skill & Tool이 멈춤 (--pause만큼) → 섹션과 함께 올라감
@@ -174,20 +174,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    고정 위치 --hold-top은 JS가 지정 (기본 --pin-top, 화면보다 길면 아랫부분까지 보이도록 위로 당김) */
 /* 마지막 화면이 멈출 공간: padding은 sticky가 머무는 범위에 들어가지 않으므로 실제 블록(::after)으로 넣음
    (padding으로 두면 마지막 화면이 멈추지 못하고, 뒤의 흐려진 화면까지 함께 밀려 올라감) */
-.motion .stack::after{content:'';display:block;height:var(--pause)}
-.motion .stack:empty::after{display:none} /* 작업물이 없을 때 빈 여백 없음 */
-.motion .hold-inner{position:sticky;top:var(--hold-top,var(--pin-top))}
-.motion .stack>.hold-inner{min-height:calc(100vh - var(--pin-top));transform-origin:center top;will-change:opacity,transform}
-.motion .stack>.hold-inner+.hold-inner{margin-top:var(--pause)}
+.stacks .stack::after{content:'';display:block;height:var(--pause)}
+.stacks .stack:empty::after{display:none} /* 작업물이 없을 때 빈 여백 없음 */
+.stacks .hold-inner{position:sticky;top:var(--hold-top,var(--pin-top))}
+.stacks .stack>.hold-inner{min-height:calc(100vh - var(--pin-top));transform-origin:center top;will-change:opacity,transform}
+.stacks .stack>.hold-inner+.hold-inner{margin-top:var(--pause)}
 /* 덮는 화면은 섹션 배경색으로 칠해 앞 화면을 가림 (Who am I 연한 세이지 / Works 오프화이트) */
-.motion #about .stack>.hold-inner+.hold-inner{background:var(--surface)}
-.motion #works .stack>.hold-inner+.hold-inner{background:var(--bg)}
+.stacks #about .stack>.hold-inner+.hold-inner{background:var(--surface)}
+.stacks #works .stack>.hold-inner+.hold-inner{background:var(--bg)}
 /* 덮는 화면은 내용 높이만큼만 차지 (화면 높이로 늘리면 끝난 뒤 빈 공간이 길어짐)
    대신 아래로 배경을 이어 그려(::after) 올라오는 동안 앞 화면 아랫부분까지 가림, 섹션 밖으로 나간 부분은 잘라냄(overflow:clip) */
-.motion .stack>.hold-inner+.hold-inner{min-height:0}
-.motion .stack>.hold-inner+.hold-inner::after{content:'';position:absolute;left:0;right:0;top:100%;height:100vh;background:inherit;pointer-events:none}
-.motion #about,.motion #works{overflow:clip;padding-bottom:var(--sp4)} /* 섹션 끝 여백 100px → 40px */
-.motion .stack>.notes-screen{min-height:0} /* Notes는 목록 높이 그대로 (한 화면 안에서 멈춤) */
+.stacks .stack>.hold-inner+.hold-inner{min-height:0}
+.stacks .stack>.hold-inner+.hold-inner::after{content:'';position:absolute;left:0;right:0;top:100%;height:100vh;background:inherit;pointer-events:none}
+.stacks #about,.stacks #works{overflow:clip;padding-bottom:var(--sp4)} /* 섹션 끝 여백 100px → 40px */
+.stacks .stack>.notes-screen{min-height:0} /* Notes는 목록 높이 그대로 (한 화면 안에서 멈춤) */
 /* PC·태블릿: About Me + Experience가 한 화면을 채우고, Skill & Tool은 스크롤하면 나타남 */
 @media (min-width:768px){.about-screen{min-height:calc(100vh - var(--pin-top))}}
 .block h3{font-size:28px;font-weight:500;margin-bottom:var(--sp2)}
@@ -246,7 +246,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.skill,.skill-no,.skill-nm,.skill-body>*,.skill::after{transition:none}}
 
 /* ---------- Works ---------- */
-.works-meta{margin-top:var(--sp1);font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
 .project+.project{margin-top:var(--sp8)}
 .project h3{font-size:20px;font-weight:500;margin-bottom:var(--sp2)}
 .project h3 .no{font-family:var(--f-body);color:var(--primary);margin-right:var(--sp1)}
@@ -277,7 +276,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .works-more{margin-top:var(--sp8);text-align:right}
 
 /* ---------- Notes ---------- */
-.notes-meta{margin-top:var(--sp1);font-size:13px;color:var(--ink-soft);letter-spacing:.06em}
 .notes-intro{font-size:15px;color:var(--ink-soft);margin-bottom:var(--sp2)}
 .note-list{list-style:none;border-top:1px solid var(--ink)}
 .note a{display:grid;grid-template-columns:110px 1fr;gap:var(--sp3);align-items:start;padding:var(--sp2) 0;border-bottom:1px solid var(--line)}
@@ -340,7 +338,30 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .about-row{grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:var(--sp3)}
 }
 
+/* 아이패드 세로처럼 좁고 긴 태블릿: 한 줄 배치 (제목 위 · 내용 아래 전체 폭)
+   섹션 제목 연출은 PC와 같음(크게 → 작아지며 위쪽 고정), 멈춤·화면 전환 연출은 없음 (JS가 .stacks를 붙이지 않음)
+   고정된 제목 뒤에 섹션 배경색 띠를 깔아, 아래로 지나가는 내용이 제목과 겹쳐 보이지 않게 함 */
+@media (min-width:768px) and (max-width:1023px) and (orientation:portrait){
+  .pin{padding:var(--sp8) 0}
+  .pin-grid{grid-template-columns:1fr;gap:var(--sp4)}
+  .about-screen{min-height:0}
+  .motion .pin{padding-top:var(--header)}
+  .motion .pin-aside{top:var(--header);z-index:2;padding:calc(var(--pin-top) - var(--header)) 0 var(--sp2)}
+  .motion #about .pin-aside,.motion #notes .pin-aside{background:var(--surface)}
+  .motion #works .pin-aside,.motion #contact .pin-aside{background:var(--bg)}
+}
+
 /* ---------- mobile ---------- */
+/* 모바일 섹션 제목 연출: 아이패드 세로와 같은 방식(크게 → 작아지며 위쪽 고정, 뒤에 섹션 배경색 띠)
+   화면이 작으므로 작아진 제목 40px · 띠를 얇게(--pin-top 80px) · 크게 머무는 구간 40vh로 줄임 */
+@media (max-width:767px){
+  :root{--pin-top:80px;--hold:40vh}
+  .pin-title{--title-sm:40px}
+  .motion .pin{padding-top:var(--header)}
+  .motion .pin-aside{position:sticky;top:var(--header);z-index:2;padding:calc(var(--pin-top) - var(--header)) 0 var(--sp1)}
+  .motion #about .pin-aside,.motion #notes .pin-aside{background:var(--surface)}
+  .motion #works .pin-aside,.motion #contact .pin-aside{background:var(--bg)}
+}
 @media (max-width:767px){
   .shell{padding:0 var(--sp2)}
   .logo{font-size:19px}
