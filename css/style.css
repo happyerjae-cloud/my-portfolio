@@ -223,7 +223,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .skill:is(:hover,:focus) .skill-front{opacity:0;visibility:hidden}
 .skill:is(:hover,:focus) .skill-detail{opacity:1;visibility:visible}
 .skill:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--primary)}
-@media (prefers-reduced-motion:reduce){.skill,.skill-no,.skill-nm,.skill-body>*{transition:none}}
+/* 열어볼 수 있다는 표시: 오른쪽 위 원 안의 + → 호버하면 45도 돌아 × */
+.skill{position:relative}
+.skill::after{content:'';position:absolute;top:var(--sp2);right:var(--sp2);width:28px;height:28px;border:1px solid currentColor;border-radius:50%;color:var(--ink);
+  background:linear-gradient(currentColor,currentColor) center/10px 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 10px no-repeat;
+  transition:transform .35s ease,color .35s ease}
+.skill:is(:hover,:focus)::after{transform:rotate(45deg);color:var(--bg)}
+/* 안내 문구: 마우스가 있는 기기는 "올리면", 터치 기기는 "누르면" */
+.skill-lead .hint-touch{display:none}
+@media (hover:none){.skill-lead .hint-hover{display:none}.skill-lead .hint-touch{display:inline}}
+@media (prefers-reduced-motion:reduce){.skill,.skill-no,.skill-nm,.skill-body>*,.skill::after{transition:none}}
 
 /* ---------- Works ---------- */
 .works-meta{margin-top:var(--sp1);font-size:13px;color:var(--ink-soft);letter-spacing:.06em}

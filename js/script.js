@@ -219,6 +219,19 @@
   }
   loadProjects();
 
+  /* ---- Skill & Tool 카드: 호버(모바일은 누름)해도 박스 크기 그대로 ----
+     내용이 바뀌면 제목 줄이 합쳐져 짧아지므로, 바뀌기 직전 높이로 고정했다가 원래대로 돌아갈 때 풂
+     (마우스: 올림 → 나감 / 모바일 누름·키보드: 포커스 → 포커스 해제) */
+  document.querySelectorAll('.skill').forEach(card=>{
+    const lock = ()=>{ if(!card.style.height) card.style.height = card.offsetHeight + 'px'; };
+    const unlock = ()=>{ if(!card.matches(':hover') && document.activeElement !== card) card.style.height = ''; };
+    card.addEventListener('pointerenter', lock);
+    card.addEventListener('pointerdown', lock);
+    card.addEventListener('focus', lock);
+    card.addEventListener('pointerleave', ()=>requestAnimationFrame(unlock));
+    card.addEventListener('blur', ()=>requestAnimationFrame(unlock));
+  });
+
   /* ---- 문의 폼 ---- */
   const form = document.getElementById('contact-form');
   const status = document.getElementById('form-status');
