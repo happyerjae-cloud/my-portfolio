@@ -243,6 +243,50 @@
     skills.classList.remove('measuring');
   }
   lockSkillHeights();
+
+  /* ---- Skills & Tools 카드 자동 순환: 01 → 02 → 03 → 04 차례로 호버한 모양(.is-active)을 보여줌 ----
+     섹션이 화면에 보일 때만 돌고, 카드에 마우스를 올리거나 누르면(포커스) 멈췄다가 벗어나면 이어서 돎
+     '동작 줄이기' 설정이면 돌지 않음 */
+  const skillsList = document.querySelector('.skills');
+  if(skillsList && motionMQ.matches){
+    const SKILL_INTERVAL = 2500; // 카드 하나를 보여주는 시간(ms)
+    let skillIdx = -1, skillTimer = null, skillInView = false, skillPaused = false;
+    const setActive = i => skillCards.forEach((c, k)=>c.classList.toggle('is-active', k === i));
+    const step = ()=>{ skillIdx = (skillIdx + 1) % skillCards.length; setActive(skillIdx); };
+    const start = ()=>{ if(skillTimer || !skillInView || skillPaused) return; step(); skillTimer = setInterval(step, SKILL_INTERVAL); };
+    const stop = ()=>{ clearInterval(skillTimer); skillTimer = null; setActive(-1); };
+    // 돌기 시작하는 때: PC·태블릿 가로(.stacks)는 Skills & Tools 화면이 다 올라와 제자리에 고정된 뒤 1초 후,
+    // 모바일·아이패드 세로는 카드 목록이 화면 가운데 40% 구간에 들어오고 1초 후. 벗어나면 바로 멈춤
+    const SKILL_DELAY = 1000;
+    const skillScreen = document.querySelector('.skill-screen');
+    let skillDelay = null;
+    const skillReady = ()=>{
+      if(root.classList.contains('stacks') && skillScreen){
+        const stop = parseFloat(skillScreen.style.getPropertyValue('--hold-top'));
+        return !isNaN(stop) && Math.abs(skillScreen.getBoundingClientRect().top - stop) < 2; // 고정 위치에 멈춰 있음
+      }
+      const r = skillsList.getBoundingClientRect();
+      return r.top < innerHeight * .7 && r.bottom > innerHeight * .3;
+    };
+    const checkSkills = ()=>{
+      const ready = skillReady();
+      if(ready && !skillInView && !skillDelay){
+        skillDelay = setTimeout(()=>{ skillDelay = null; skillInView = true; start(); }, SKILL_DELAY);
+      }else if(!ready){
+        clearTimeout(skillDelay); skillDelay = null;
+        if(skillInView){ skillInView = false; stop(); }
+      }
+    };
+    addEventListener('scroll', ()=>requestAnimationFrame(checkSkills), {passive:true});
+    addEventListener('resize', checkSkills);
+    checkSkills();
+    const pause = ()=>{ skillPaused = true; stop(); };
+    const resume = ()=>{ if(skillsList.matches(':hover') || skillsList.contains(document.activeElement)) return; skillPaused = false; start(); };
+    skillsList.addEventListener('pointerenter', e=>{ if(e.pointerType === 'mouse') pause(); });
+    skillsList.addEventListener('pointerleave', e=>{ if(e.pointerType === 'mouse') requestAnimationFrame(resume); });
+    skillsList.addEventListener('focusin', pause);
+    skillsList.addEventListener('focusout', ()=>requestAnimationFrame(resume));
+  }
   addEventListener('resize', lockSkillHeights);
   document.fonts && document.fonts.ready.then(lockSkillHeights);
 

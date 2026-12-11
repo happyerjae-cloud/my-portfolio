@@ -192,15 +192,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (min-width:768px){.about-screen{min-height:calc(100vh - var(--pin-top))}}
 .block h3{font-size:28px;font-weight:500;margin-bottom:var(--sp2)}
 .block p,.block li{font-size:15px;color:var(--ink-soft)}
-.block .about-name{font-size:24px;color:var(--ink)}
+.block .about-name{font-size:30px;color:var(--ink)}
 .about-name b{font-weight:500}
 .about-role{display:block;margin-top:0;line-height:1.4;font-size:13px;letter-spacing:.04em;color:var(--ink-soft)} /* 이름 아랫줄 분야 */
 .block .about-key{margin-top:var(--sp2);font-size:clamp(18px,calc(14px + .5vw),20px);font-weight:500;line-height:1.5;color:var(--ink)}
-.about-key+p{margin-top:var(--sp1)}
+.about-key+p{margin-top:4px} /* 핵심 문장과 소개 글을 가깝게 */
 .timeline{list-style:none}
-.timeline li{display:grid;grid-template-columns:130px 1fr;gap:var(--sp2);padding:var(--sp1) 0;border-bottom:1px solid var(--line)}
+.timeline li{display:grid;grid-template-columns:160px 1fr;gap:var(--sp2);align-items:baseline;padding:var(--sp1) 0;border-bottom:1px solid var(--line)}
 .timeline li:last-child{border-bottom:0}
-.timeline .yr{font-weight:500;color:var(--ink)}
+.timeline .yr{font-size:20px;font-weight:500;color:var(--primary);white-space:nowrap} /* 근무 기간 강조: 크게 · 딥 그린 */
 .timeline b{font-weight:500;color:var(--ink)}
 
 /* Skill & Tool: 4개 카드 — 1줄 넓게·좁게, 2줄 좁게·넓게 (넓은 카드는 세이지, 좁은 카드는 오프화이트) */
@@ -225,21 +225,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .skill-detail{list-style:none;margin-top:var(--sp1);opacity:0;visibility:hidden}
 .block .skill-detail li{font-size:15px;line-height:1.6;color:var(--bg);padding-left:var(--sp2);position:relative}
 .block .skill-detail li::before{content:'';position:absolute;left:0;top:.8em;width:8px;height:1px;background:var(--accent)}
-/* 호버 모양은 .skills에 .measuring(JS가 평소 높이를 잴 때)이 없을 때만 */
-.skills:not(.measuring) .skill:is(:hover,:focus){background:var(--primary)}
-.skills:not(.measuring) .skill:is(:hover,:focus) .skill-no{color:var(--accent)}
-.skills:not(.measuring) .skill:is(:hover,:focus) .skill-nm{font-size:20px;color:var(--bg);margin-top:0}
-.skills:not(.measuring) .skill:is(:hover,:focus) .skill-no{grid-column:1} /* 호버: 번호 옆에 제목 */
-.skills:not(.measuring) .skill:is(:hover,:focus) .skill-nm{grid-column:2}
-.skills:not(.measuring) .skill:is(:hover,:focus) .skill-front{opacity:0;visibility:hidden}
-.skills:not(.measuring) .skill:is(:hover,:focus) .skill-detail{opacity:1;visibility:visible}
+/* 호버 모양은 .skills에 .measuring(JS가 평소 높이를 잴 때)이 없을 때만
+   .is-active: JS가 카드를 차례로 돌아가며 붙여 호버한 것처럼 보여줌 (사용자가 카드에 마우스를 올리거나 누르면 멈춤) */
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active){background:var(--primary)}
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active) .skill-no{color:var(--accent)}
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active) .skill-nm{font-size:20px;color:var(--bg);margin-top:0}
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active) .skill-no{grid-column:1} /* 호버: 번호 옆에 제목 */
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active) .skill-nm{grid-column:2}
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active) .skill-front{opacity:0;visibility:hidden}
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active) .skill-detail{opacity:1;visibility:visible}
 .skill:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--primary)}
 /* 열어볼 수 있다는 표시: 오른쪽 위 원 안의 + → 호버하면 45도 돌아 × */
 .skill{position:relative}
 .skill::after{content:'';position:absolute;top:var(--sp2);right:var(--sp2);width:28px;height:28px;border:1px solid currentColor;border-radius:50%;color:var(--ink);
   background:linear-gradient(currentColor,currentColor) center/10px 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 10px no-repeat;
   transition:transform .35s ease,color .35s ease}
-.skills:not(.measuring) .skill:is(:hover,:focus)::after{transform:rotate(45deg);color:var(--bg)}
+.skills:not(.measuring) .skill:is(:hover,:focus,.is-active)::after{transform:rotate(45deg);color:var(--bg)}
 /* 안내 문구: 마우스가 있는 기기는 "올리면", 터치 기기는 "누르면" */
 .skill-lead .hint-touch{display:none}
 @media (hover:none){.skill-lead .hint-hover{display:none}.skill-lead .hint-touch{display:inline}}
