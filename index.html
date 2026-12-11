@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./css/style.css?v=20261211-12">
-<link rel="stylesheet" href="./css/cursor.css?v=20261211-12">
+<link rel="stylesheet" href="./css/style.css?v=20261211-13">
+<link rel="stylesheet" href="./css/cursor.css?v=20261211-13">
 </head>
 <body>
 
@@ -259,6 +259,9 @@
     <div class="pin-body">
       <div class="pin-spacer" aria-hidden="true"></div>
 
+      <!-- 화면 전환 (PC·태블릿): 폼 전체가 한 화면에 올라오면 잠시 멈췄다가 올라감 (Notes와 같은 방식) -->
+      <div class="stack">
+      <div class="contact-screen hold-inner">
       <p class="contact-note">문의 및 채용 관련 내용을 남겨주시면 확인 후 회신드리겠습니다.</p>
       <form id="contact-form" novalidate>
         <div class="form-row">
@@ -285,6 +288,8 @@
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
       </form>
       <p class="contact-alt">메일이 보내지지 않으면 <a href="mailto:happyer.jae@gmail.com">happyer.jae@gmail.com</a> 으로 직접 보내주세요.</p>
+      </div><!-- /.contact-screen -->
+      </div><!-- /.stack -->
     </div>
   </div>
 </section>
@@ -303,9 +308,9 @@
   </div>
 </footer>
 
-<script src="./js/supabase.js?v=20261211-12"></script>
-<script src="./js/script.js?v=20261211-12"></script>
+<script src="./js/supabase.js?v=20261211-13"></script>
+<script src="./js/script.js?v=20261211-13"></script>
 
-<script src="./js/cursor.js?v=20261211-12"></script>
+<script src="./js/cursor.js?v=20261211-13"></script>
 </body>
 </html>

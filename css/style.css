@@ -187,7 +187,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .stacks .stack>.hold-inner+.hold-inner{min-height:0}
 .stacks .stack>.hold-inner+.hold-inner::after{content:'';position:absolute;left:0;right:0;top:100%;height:100vh;background:inherit;pointer-events:none}
 .stacks #about,.stacks #works{overflow:clip;padding-bottom:var(--sp4)} /* 섹션 끝 여백 100px → 40px */
-.stacks .stack>.notes-screen{min-height:0} /* Notes는 목록 높이 그대로 (한 화면 안에서 멈춤) */
+.stacks .stack>:is(.notes-screen,.contact-screen){min-height:0} /* Notes·Contact는 내용 높이 그대로 (한 화면 안에서 멈춤) */
 /* PC·태블릿: About Me + Experience가 한 화면을 채우고, Skill & Tool은 스크롤하면 나타남 */
 @media (min-width:768px){.about-screen{min-height:calc(100vh - var(--pin-top))}}
 .block h3{font-size:28px;font-weight:500;margin-bottom:var(--sp2)}
